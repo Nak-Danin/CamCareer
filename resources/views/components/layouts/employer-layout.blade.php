@@ -17,10 +17,10 @@ $company = Auth::user()->company;
                 </div>
                 <div class="flex flex-col gap-3">
                     <x-employer.sidebar-link class="flex gap-3 items-center" href="{{ route('employer.dashboard') }}" :active="request()->is('employer/dashboard')"><i class="fa-solid fa-cubes"></i>Dashboard</x-employer.sidebar-link>
-                    <x-employer.sidebar-link class="flex gap-3 items-center" href="{{ route('employer.jobs') }}" :active="request()->is('employer/jobs')"><i class="fi fi-ss-briefcase"></i>Jobs</x-employer.sidebar-link>
-                    <x-employer.sidebar-link class="flex gap-3 items-center" href="{{ route('employer.candidates') }}" :active="request()->is('employer/candidates')"><i class="fi fi-sr-users"></i>Candidates</x-employer.sidebar-link>
-                    <x-employer.sidebar-link class="flex gap-3 items-center" href="{{ route('employer.interviews') }}" :active="request()->is('employer/interviews')"><i class="fi fi-ss-meeting"></i>Interviews</x-employer.sidebar-link>
-                    <x-employer.sidebar-link class="flex gap-3 items-center" href="{{ route('employer.settings') }}" :active="request()->is('employer/settings')"><i class="fi fi-rr-settings"></i>Settings</x-employer.sidebar-link>
+                    <x-employer.sidebar-link class="flex gap-3 items-center" href="{{ route('employer.jobs') }}" :active="request()->is('employer/jobs*')"><i class="fi fi-ss-briefcase"></i>Jobs</x-employer.sidebar-link>
+                    <x-employer.sidebar-link class="flex gap-3 items-center" href="{{ route('employer.candidates') }}" :active="request()->is('employer/candidates*')"><i class="fi fi-sr-users"></i>Candidates</x-employer.sidebar-link>
+                    <x-employer.sidebar-link class="flex gap-3 items-center" href="{{ route('employer.interviews') }}" :active="request()->is('employer/interviews*')"><i class="fi fi-ss-meeting"></i>Interviews</x-employer.sidebar-link>
+                    <x-employer.sidebar-link class="flex gap-3 items-center" href="{{ route('employer.settings') }}" :active="request()->is('employer/settings*')"><i class="fi fi-rr-settings"></i>Settings</x-employer.sidebar-link>
 
                 </div>
             </main>

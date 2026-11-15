@@ -15,7 +15,7 @@ return [
         "Oddar Meanchey",
         "Pailin",
         "Phnom Penh",
-        "Preah Sihanouk (Sihanoukville)",
+        "Preah Sihanouk",
         "Preah Vihear",
         "Prey Veng",
         "Pursat",

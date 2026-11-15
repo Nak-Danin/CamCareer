@@ -1,15 +1,16 @@
 @props([
-'category'
+'category', 'jobId'
 ])
 @php
-$jobs = $category->careers->take(4);
+$jobs = $category->careers->where('career_id', '!=', $jobId)->take(4);
+$icon = $category->icon
 @endphp
 <main class="flex flex-col gap-4">
     <h1 class="text-heading text-2xl">Similar Jobs</h1>
     @foreach ($jobs as $job)
     <a href="{{ route('seeker.viewJob', ['career' => $job]) }}" class="group/job flex items-center justify-between hover:bg-gray-100 p-1">
         <aside class="flex items-center gap-3">
-            <i class="fi fi-rs-building text-2xl px-2 py-1 rounded border border-gray-300 bg-blue-100"></i>
+            <i class=" {{ $icon }} text-2xl px-2 py-1 rounded border border-gray-300 bg-blue-100"></i>
             <div class="flex flex-col">
                 <h1 class="font-medium">{{ $job->title }}</h1>
                 <div class="flex items-center gap-1 text-sm font-medium text-gray-600">

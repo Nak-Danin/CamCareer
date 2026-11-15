@@ -8,6 +8,7 @@ use App\Http\Controllers\EmployerDashboardController;
 use App\Http\Controllers\FindJobController;
 use App\Http\Controllers\InterviewController;
 use App\Http\Controllers\SeekerCompanyController;
+use App\Http\Controllers\SeekerProfileController;
 use App\Http\Controllers\SettingController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -60,6 +61,8 @@ Route::middleware(['auth', 'no.employers'])->group(function () {
     Route::get('/companies/{company}', [SeekerCompanyController::class, 'show'])->name('seeker.company.show');
     // Apply to job
     Route::patch('/applications/{career}', [ApplicationController::class, 'store'])->name('application.store');
+    //SeekerProfile
+    Route::get('/profile', [SeekerProfileController::class, 'index'])->name('seeker.profile');
 });
 
 
@@ -117,7 +120,7 @@ Route::middleware(['auth', 'employer'])->group(function () {
         Route::get('/employer/candidates', 'candidates')
             ->name('employer.candidates');
 
-        Route::get('/employer/applications/{career}', 'jobApplications')
+        Route::get('/employer/candidates/{career}', 'jobApplications')
             ->name('employer.candidates.show')->middleware('can:view,career');
 
 

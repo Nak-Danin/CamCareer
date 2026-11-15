@@ -3,7 +3,7 @@
         <section class="flex justify-between">
             <span class="text-description">Configure your organization's global preferences and team settings.</span>
             <div class="flex gap-3 font-medium">
-                <a href="{{ route('employer.settings.edit', ['company' => $company->company_id]) }}" class="bg-blue-800 text-white px-4 py-2 border-blue-800 cursor-pointer hover:bg-blue-800/90 rounded-md">Update Profile</a>
+                <a href="{{ route('employer.settings.edit', ['company' => $company]) }}" class="bg-blue-800 text-white px-4 py-2 border-blue-800 cursor-pointer hover:bg-blue-800/90 rounded-md">Update Profile</a>
             </div>
         </section>
         <section class="flex flex-col gap-8">

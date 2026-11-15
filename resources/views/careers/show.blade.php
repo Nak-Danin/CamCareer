@@ -96,15 +96,15 @@
                 @php
                 $company_logo = $career->company->company_logo;
                 @endphp
-                <img class="absolute top-1/2 -translate-y-4/5 md:top-1/2 md:-translate-y-1/2 left-10 w-[60px] h-[60px] bg-gray-300 border-2 border-gray-300 rounded" src="{{$company_logo? $company_logo : Vite::asset('resources/images/image.png') }}" />
+                <img class="absolute top-1/2 -translate-y-4/5 md:top-1/3 md:translate-y-0 left-10 w-15 h-15 bg-gray-300 border-2 border-gray-300 rounded" src="{{$company_logo? $company_logo : Vite::asset('resources/images/image.png') }}" />
                 <div class="flex flex-col gap-4 bg-white p-6">
                     <h1 class="text-heading text-2xl mt-6">{{ $career->company->company_name }}</h1>
                     <span>{{ $career->company->description }}</span>
-                    <a class="text-blue-800 font-medium" href="">View Company Profile <i class="fi fi-rr-share-square"></i></a>
+                    <a class="text-blue-800 font-medium" href="{{ route('seeker.company.show', ['company' => $career->company]) }}">View Company Profile <i class="fi fi-rr-share-square"></i></a>
                 </div>
             </div>
             <div class="p-4 bg-white md:border-2 border-gray-300 md:rounded group">
-                <x-seeker.similar_jobs :category="$career->category" />
+                <x-seeker.similar_jobs :category="$career->category" :jobId="$career->career_id" />
             </div>
         </section>
     </main>

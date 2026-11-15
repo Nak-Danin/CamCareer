@@ -12,8 +12,9 @@ $company = Auth::user()->company;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>CamCareer - {{ ucfirst(Auth::user()->role) }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="icon" type="image/png" href="{{ Vite::asset('resources/images/company_logo.png') }}" alt="">
 </head>
 
 <style>
@@ -55,14 +56,14 @@ $company = Auth::user()->company;
             <img class="w-[80px] h-[40px]" src="{{ Vite::asset('resources/images/company_logo.png') }}" alt="Company Logo">
             <div class="hidden md:flex gap-5">
                 <x-seeker.nav-link href="/" :active="request()->is('/')">Home</x-seeker.nav-link>
-                <x-seeker.nav-link href="/findjobs" :active="request()->is('findjobs')">Find Jobs</x-seeker.nav-link>
-                <x-seeker.nav-link href="/companies" :active="request()->is('companies')">Companies</x-seeker.nav-link>
+                <x-seeker.nav-link href="/findjobs" :active="request()->is('findjobs*')">Find Jobs</x-seeker.nav-link>
+                <x-seeker.nav-link href="/companies" :active="request()->is('companies*')">Companies</x-seeker.nav-link>
             </div>
             <div class="flex gap-5 items-center">
                 <i class="text-xl fa-regular fa-bell"></i>
                 <i class="text-xl fa-regular fa-circle-question"></i>
                 <i class="text-xl fa-solid fa-grip-lines-vertical"></i>
-                <a href="#">
+                <a href="{{ route('seeker.profile') }}">
                     <img class="w-[30px] h-[30px] rounded-md" src="{{$seeker->profile ? Storage::url($seeker->profile) : Vite::asset('resources/images/image.png') }}" alt="Seeker Profile">
                 </a>
                 <form class="hidden md:block" action="{{ route('logout') }}" method="POST">

@@ -16,7 +16,7 @@ class CompanyFilterRequest extends FormRequest
         return [
             'company'           => ['nullable', 'string', 'max:255'],
             'location'          => ['nullable', 'string', 'max:255'],
-            'industry'          => ['nullable', 'integer', 'exists:categories,category_id'],
+            'industry'          => ['nullable', 'string', 'max:255'],
         ];
     }
 }

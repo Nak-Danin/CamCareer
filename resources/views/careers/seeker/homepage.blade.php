@@ -53,7 +53,7 @@
             @endphp
             <div style="--mobile-width: {{ $width }}px;" class="px-5 md:px-0 w-(--mobile-width) md:w-full flex md:grid grid-cols-4 gap-4 md:justify-evenly mt-4">
                 @foreach ($categories as $category)
-                <x-seeker.category href="/findjobs/filter?category={{ $category->category_id }}" :badge="$category->icon" :categoryName="$category->category_name" :jobs_count="$category->careers->count()" />
+                <x-seeker.category href="/findjobs/filter?category={{ $category->category_id }}" :badge="$category->icon" :categoryName="$category->category_name" :jobs_count="$category->careers()->availableCareers()->count()" />
                 @endforeach
             </div>
         </div>

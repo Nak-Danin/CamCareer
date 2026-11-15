@@ -1,0 +1,75 @@
+@php
+$seeker_name = $seeker->first_name . " " . $seeker->last_name;
+@endphp
+<x-layouts.master-layout>
+    <main class="flex flex-col gap-10 p-8">
+        <section class="flex justify-between items-center">
+            <span class="font-medium">Job Seeker Profile</span>
+            <!-- Button Link -->
+            <div class="flex justify-end gap-3 font-medium">
+                <button class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center border-2 bg-white border-gray-200"><i class="fi fi-rr-share"></i><span class="mb-1">Share Profile</span></button>
+                <button class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center border-2 bg-white border-gray-200 text-blue-800"><i class="fi fi-br-download"></i><span class="mb-1">Dowbload PDF CV</span></button>
+                <button class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center border-2 border-gray-200 bg-blue-800 text-white"><i class="fi fi-sr-pencil"></i><span class="mb-1">Edit Profile</span></button>
+            </div>
+        </section>
+        <section class="w-full h-100 relative">
+            <div class="h-1/2 w-full bg-linear-to-r from-blue-700 via-indigo-700 to-violet-600 rounded-t-xl"></div>
+            <div class="h-1/2 w-full bg-white rounded-b-xl"></div>
+            <div class="absolute h-40 top-1/2 -translate-y-1/2 left-10 items-end flex gap-5">
+                <img class="w-40 h-full rounded-md border-3 border-white shadow-md  bg-blue-500 " src="" alt="">
+                <section class="flex h-32 flex-col gap-5">
+                    <h1 class="text-3xl text-white font-semibold">
+                        {{ $seeker_name }}
+                    </h1>
+                    <section class="flex flex-col gap-1">
+                        <h1 class="text-xl text-blue-900 font-medium">
+                            {{ $seeker->title }}
+                        </h1>
+                        <div class="flex text-md gap-2 items-center italic text-gray-600">
+                            <i class="fi fi-rs-marker text-blue-800 mt-1"></i>
+                            <span>{{ $seeker->location }}, Cambodia</span>
+                            &bull;
+                            <span>Joined {{ $seeker->created_at->diffForHumans() }}</span>
+                        </div>
+                    </section>
+                </section>
+            </div>
+            <section class="absolute bottom-0 px-10 h-25 w-full">
+                <main class="flex gap-3 items-center h-20 w-full border-t-2 border-gray-200 text-gray-700 font-medium">
+                    <div class="px-2 py-1 flex gap-2 items-center bg-violet-100/50 rounded-md">
+                        <i class="fi fi-rr-envelope mt-1 text-blue-800"></i>
+                        <span>{{ $seeker->user->email }}</span>
+                    </div>
+                    <div class="px-2 py-1 flex gap-2 items-center bg-violet-100/50 rounded-md">
+                        <i class="fi fi-rr-phone-call mt-1 text-blue-800"></i>
+                        <span>{{ $seeker->phone }}</span>
+                    </div>
+                    <div class="px-2 py-1 flex gap-2 items-center bg-violet-100/50 rounded-md">
+                        <i class="fi fi-tr-file-edit mt-1 text-blue-800"></i>
+                        <span>Updated {{ $seeker->updated_at->diffForHumans() }}</span>
+                    </div>
+                </main>
+            </section>
+        </section>
+        <section class="grid grid-cols-[2fr_1fr] gap-10">
+            <main class="flex flex-col gap-10">
+                <section class="p-10 flex flex-col gap-5 rounded-xl bg-white">
+                    <div class="flex w-full justify-between">
+                        <div class="flex w-full gap-2 items-center font-semibold text-2xl">
+                            <i class="fi fi-tr-newspaper text-blue-800"></i>
+                            <h1>Professional Summary</h1>
+                        </div>
+                        <button class="cursor-pointer text-lg flex gap-2 items-center text-blue-800 font-semibold">
+                            <i class="fi fi-sr-pencil text-sm"></i>
+                            <span class="mb-1">Edit</span>
+                        </button>
+                    </div>
+                    <span>{{ $seeker->bio }}</span>
+                </section>
+                <section class="p-10 rounded-xl bg-white">
+                    <x-seeker.applications_pipeline :seeker='$seeker' />
+                </section>
+            </main>
+        </section>
+    </main>
+</x-layouts.master-layout>
