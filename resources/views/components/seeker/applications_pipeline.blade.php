@@ -1,5 +1,5 @@
 @props([
-'seeker'
+'seeker','applications'
 ])
 
 @php
@@ -10,8 +10,6 @@ $counts = [
 'interview' => $seeker->applications()->interviews()->count(),
 'offered' => $seeker->applications()->offers()->count()
 ];
-
-$applications = $seeker->applications()->with('career.company')->latest()->get();
 @endphp
 <main class="w-full flex flex-col gap-5">
     <header class="flex gap-2 items-center font-semibold text-2xl">
@@ -64,7 +62,6 @@ $applications = $seeker->applications()->with('career.company')->latest()->get()
                 row.style.display = show ? '' : 'none';
                 if (show) visible++;
             });
-
             // Show the empty row only when no job rows are visible
             document.getElementById('empty-row').classList.toggle('hidden', visible > 0);
         }

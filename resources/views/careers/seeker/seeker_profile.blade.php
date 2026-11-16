@@ -12,7 +12,7 @@ $seeker_name = $seeker->first_name . " " . $seeker->last_name;
                 <button class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center border-2 border-gray-200 bg-blue-800 text-white"><i class="fi fi-sr-pencil"></i><span class="mb-1">Edit Profile</span></button>
             </div>
         </section>
-        <section class="w-full h-100 relative">
+        <section class="w-full h-100 relative border-2 border-gray-200 rounded-xl">
             <div class="h-1/2 w-full bg-linear-to-r from-blue-700 via-indigo-700 to-violet-600 rounded-t-xl"></div>
             <div class="h-1/2 w-full bg-white rounded-b-xl"></div>
             <div class="absolute h-40 top-1/2 -translate-y-1/2 left-10 items-end flex gap-5">
@@ -34,7 +34,7 @@ $seeker_name = $seeker->first_name . " " . $seeker->last_name;
                     </section>
                 </section>
             </div>
-            <section class="absolute bottom-0 px-10 h-25 w-full">
+            <section class="absolute bottom-0 px-10 h-25 w-full border-2 border-gray-200">
                 <main class="flex gap-3 items-center h-20 w-full border-t-2 border-gray-200 text-gray-700 font-medium">
                     <div class="px-2 py-1 flex gap-2 items-center bg-violet-100/50 rounded-md">
                         <i class="fi fi-rr-envelope mt-1 text-blue-800"></i>
@@ -53,22 +53,39 @@ $seeker_name = $seeker->first_name . " " . $seeker->last_name;
         </section>
         <section class="grid grid-cols-[2fr_1fr] gap-10">
             <main class="flex flex-col gap-10">
-                <section class="p-10 flex flex-col gap-5 rounded-xl bg-white">
+                <section class="p-5 flex flex-col gap-5 rounded-xl bg-white border-2 border-gray-200">
                     <div class="flex w-full justify-between">
                         <div class="flex w-full gap-2 items-center font-semibold text-2xl">
                             <i class="fi fi-tr-newspaper text-blue-800"></i>
                             <h1>Professional Summary</h1>
                         </div>
-                        <button class="cursor-pointer text-lg flex gap-2 items-center text-blue-800 font-semibold">
-                            <i class="fi fi-sr-pencil text-sm"></i>
+                        <button class="cursor-pointer text-sm flex gap-2 items-center text-blue-800 font-semibold">
+                            <i class="fi fi-sr-pencil"></i>
                             <span class="mb-1">Edit</span>
                         </button>
                     </div>
                     <span>{{ $seeker->bio }}</span>
                 </section>
-                <section class="p-10 rounded-xl bg-white">
-                    <x-seeker.applications_pipeline :seeker='$seeker' />
+                <section class="p-5 rounded-xl bg-white border-2 border-gray-200">
+                    <x-seeker.applications_pipeline :seeker='$seeker' :applications="$applications" />
                 </section>
+            </main>
+            <main class="flex flex-col gap-10">
+                <section class="flex flex-col h-fit gap-5 p-5 rounded-xl bg-white border-2 border-gray-200">
+                    <header class="flex justify-between items-center text-xl font-medium">
+                        <div class="flex gap-2">
+                            <i class="fi fi-ss-star-christmas mt-0.5 text-blue-800"></i>
+                            Matched Jobs Openings
+                        </div>
+                        <a class="text-blue-800 text-base" href="">View All</a>
+                    </header>
+                    <ul class="flex flex-col gap-2">
+                        @foreach ($matchedJobs as $job)
+                        <x-seeker.matched-job_batch :job='$job' />
+                        @endforeach
+                    </ul>
+                </section>
+                <x-seeker.active_cv :seeker="$seeker" />
             </main>
         </section>
     </main>

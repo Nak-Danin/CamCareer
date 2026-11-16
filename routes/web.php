@@ -8,6 +8,7 @@ use App\Http\Controllers\EmployerDashboardController;
 use App\Http\Controllers\FindJobController;
 use App\Http\Controllers\InterviewController;
 use App\Http\Controllers\SeekerCompanyController;
+use App\Http\Controllers\SeekerCvController;
 use App\Http\Controllers\SeekerProfileController;
 use App\Http\Controllers\SettingController;
 use Illuminate\Support\Facades\Auth;
@@ -210,6 +211,17 @@ Route::middleware(['auth', 'employer'])->group(function () {
         EmployerDashboardController::class,
         'exportPdf'
     ])->name('dashboard.export-pdf');
+});
+
+/*
+|-----------------------------------------------------------------
+|Seeker Cv and Resume
+|-----------------------------------------------------------------
+*/
+Route::middleware('auth')->prefix('seeker/cv')->name('seeker.cv.')->controller(SeekerCvController::class)->group(function () {
+    Route::get('/view', 'view')->name('view');
+    Route::get('/download', 'download')->name('download');
+    Route::post('/replace', 'store')->name('store');
 });
 
 
