@@ -10,9 +10,14 @@
             &bull;
             <span>{{ $job->location }}</span>
         </div>
-        <div class="flex gap-2 text-gray-700">
+        <div class="hidden md:flex gap-2 text-gray-700">
             <span>{{ $job->company->industry }}</span>
             &bull;
+            <span>{{ $job->category->category_name }}</span>
+            &bull;
+            <span class="text-blue-800 capitalize font-medium">{{ $job->career_type }}</span>
+        </div>
+        <div class="flex gap-2 text-gray-700 md:hidden">
             <span>{{ $job->category->category_name }}</span>
             &bull;
             <span class="text-blue-800 capitalize font-medium">{{ $job->career_type }}</span>

@@ -18,4 +18,5 @@ $style = $applicationStatusStyles[$applicationStatus];
 $status = $applicationStatusTexts[$applicationStatus];
 @endphp
 
-<span class="px-3 py-1 {{ $style }} rounded-xl">&bull; {{ $status }}</span>
+<span class="hidden md:block w-fit px-3 py-1 {{ $style }} rounded-xl">&bull; {{ $status }}</span>
+<span class="text-xs md:hidden px-3 py-1 {{ $style }} rounded-xl">{{ $status }}</span>

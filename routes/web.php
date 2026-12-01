@@ -64,6 +64,8 @@ Route::middleware(['auth', 'no.employers'])->group(function () {
     Route::patch('/applications/{career}', [ApplicationController::class, 'store'])->name('application.store');
     //SeekerProfile
     Route::get('/profile', [SeekerProfileController::class, 'index'])->name('seeker.profile');
+    //SeekerProfileEdit
+    Route::get('/profile/edit', [SeekerProfileController::class, 'edit'])->name('seeker.profile.edit');
 });
 
 
@@ -218,10 +220,17 @@ Route::middleware(['auth', 'employer'])->group(function () {
 |Seeker Cv and Resume
 |-----------------------------------------------------------------
 */
-Route::middleware('auth')->prefix('seeker/cv')->name('seeker.cv.')->controller(SeekerCvController::class)->group(function () {
-    Route::get('/view', 'view')->name('view');
-    Route::get('/download', 'download')->name('download');
-    Route::post('/replace', 'store')->name('store');
+Route::middleware('auth')->group(function () {
+    Route::get('/cv/{seeker}/view', [SeekerCvController::class, 'view'])
+        ->name('cv.view')->can('viewCv', 'seeker');
+
+    Route::get('/cv/{seeker}/download', [SeekerCvController::class, 'download'])
+        ->name('cv.download')->can('viewCv', 'seeker');
+
+    // Replace acts on the logged-in seeker, so there's no {seeker} parameter here
+    Route::post('/seeker/cv/replace', [SeekerCvController::class, 'store'])
+        ->name('seeker.cv.store')
+        ->middleware('throttle:10,1');
 });
 
 

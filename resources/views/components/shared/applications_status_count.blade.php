@@ -9,7 +9,7 @@ $colors = [
 ];
 $colorClass = $colors[$textColor] ?? 'text-gray-700'
 @endphp
-<main @class([ 'w-full rounded-lg px-3 py-2 flex flex-col gap-2 border border-gray-200' , 'bg-green-100 border-green-400'=> $textColor === 'green',
+<main @class([ 'w-full rounded-lg px-3 py-2 flex flex-col gap-2 border border-gray-200 text-sm' , 'bg-green-100 border-green-400'=> $textColor === 'green',
     'bg-violet-100/50' => $textColor !== 'green',
     $colorClass,
     ])>

@@ -14,7 +14,7 @@
             <img class="w-[50px] h-[50px] rounded-xl border border-gray-200" src="{{ $candidate->profile ? Storage::url($candidate->profile) : Vite::asset('resources/images/image.png') }}" alt="Profile">
             <section class="flex flex-col gap-1 font-medium">
                 <span>{{ $candidate->first_name }} {{ $candidate->last_name }}</span>
-                <a target="_blank" class="text-sm text-blue-700" href="{{ $candidate->resume_url }}">View Profile</a>
+                <a target="_blank" class="text-sm text-blue-700" href="{{ route('seeker.profile') }}">View Profile</a>
             </section>
         </div>
         <div class="text-gray-700 font-medium text-[14px] flex gap-2 border-b-2 border-gray-300 pb-2 overflow-x-hidden">

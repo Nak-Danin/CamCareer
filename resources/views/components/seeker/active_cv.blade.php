@@ -38,19 +38,20 @@
                 </p>
             </div>
         </div>
-
         <div class="mt-4 flex flex-wrap gap-2">
-            <a href="{{ route('seeker.cv.view') }}" target="_blank" rel="noopener"
+            @can('viewCv', $seeker)
+            <a href="{{ route('cv.view', ['seeker' => $seeker]) }}" target="_blank" rel="noopener"
                 class="flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50">
                 <i class="fi fi-rr-eye mt-1"></i> View
             </a>
 
-            <a href="{{ route('seeker.cv.download') }}"
+            <a href="{{ route('cv.download', ['seeker' => $seeker]) }}"
                 class="flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-blue-800 hover:bg-slate-50">
                 <i class="fi fi-rr-download mt-1"></i> Download
             </a>
+            @endcan
 
-            {{-- Replace: the label opens the file picker, and the form submits as soon as a file is chosen --}}
+            @can('manageCv', $seeker)
             <form method="POST" action="{{ route('seeker.cv.store') }}" enctype="multipart/form-data">
                 @csrf
                 <label class="flex cursor-pointer items-center gap-2 rounded-md bg-blue-800 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-900">
@@ -59,6 +60,7 @@
                         onchange="this.form.submit()">
                 </label>
             </form>
+            @endcan
         </div>
     </div>
     @else

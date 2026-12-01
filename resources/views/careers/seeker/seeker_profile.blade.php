@@ -2,8 +2,8 @@
 $seeker_name = $seeker->first_name . " " . $seeker->last_name;
 @endphp
 <x-layouts.master-layout>
-    <main class="flex flex-col gap-10 p-8">
-        <section class="flex justify-between items-center">
+    <main class="flex flex-col gap-10 p-4 md:p-8">
+        <section class="hidden md:flex justify-between items-center">
             <span class="font-medium">Job Seeker Profile</span>
             <!-- Button Link -->
             <div class="flex justify-end gap-3 font-medium">
@@ -12,12 +12,56 @@ $seeker_name = $seeker->first_name . " " . $seeker->last_name;
                 <button class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center border-2 border-gray-200 bg-blue-800 text-white"><i class="fi fi-sr-pencil"></i><span class="mb-1">Edit Profile</span></button>
             </div>
         </section>
-        <section class="w-full h-100 relative border-2 border-gray-200 rounded-xl">
-            <div class="h-1/2 w-full bg-linear-to-r from-blue-700 via-indigo-700 to-violet-600 rounded-t-xl"></div>
-            <div class="h-1/2 w-full bg-white rounded-b-xl"></div>
-            <div class="absolute h-40 top-1/2 -translate-y-1/2 left-10 items-end flex gap-5">
-                <img class="w-40 h-full rounded-md border-3 border-white shadow-md  bg-blue-500 " src="" alt="">
-                <section class="flex h-32 flex-col gap-5">
+        <section class="w-full h-100 md:h-100 relative border-2 border-gray-200 rounded-xl">
+            <div class="h-1/4 md:h-1/2 w-full bg-linear-to-r from-blue-700 via-indigo-700 to-violet-600 rounded-t-xl"></div>
+            <aside class="flex md:hidden gap-2 absolute top-5 right-5 text-white">
+                <div class="py-2 px-3 bg-blue-300/50 rounded-md">
+                    <i class="fi fi-rr-share"></i>
+                </div>
+                <div class="py-2 px-3 bg-blue-300/50 rounded-md">
+                    <i class="fi fi-br-download"></i>
+                </div>
+            </aside>
+            <div class="h-3/4 md:h-1/2 w-full bg-white rounded-b-xl ">
+                <!-- This is for mobile app viewport -->
+                <main class="flex md:hidden flex-col gap-1 px-5">
+                    <h1 class="text-2xl font-semibold mt-15">
+                        {{ $seeker_name }}
+                    </h1>
+                    <h1 class="text-sm font-medium text-blue-900">
+                        {{ $seeker->title }}
+                    </h1>
+                    <div class="flex text-sm gap-2 items-center italic text-gray-600">
+                        <i class="fi fi-rs-marker text-blue-800 mt-1"></i>
+                        <span>{{ $seeker->location }}, Cambodia</span>
+                        &bull;
+                        <span>Joined {{ $seeker->created_at->diffForHumans() }}</span>
+                    </div>
+                    <section class="flex flex-col gap-2 mt-2">
+                        <div class="px-2 flex gap-2 items-center bg-violet-100/50 rounded-md text-sm w-fit">
+                            <i class="fi fi-rr-envelope mt-1 text-blue-800"></i>
+                            <span>{{ $seeker->user->email }}</span>
+                        </div>
+                        <div class="flex gap-2 justify-between">
+                            <div class="px-2 flex gap-2 items-center bg-violet-100/50 rounded-md text-sm w-fit">
+                                <i class="fi fi-rr-phone-call mt-1 text-blue-800"></i>
+                                <span>{{ $seeker->phone }}</span>
+                            </div>
+                            <div class="px-2 flex gap-2 items-center bg-violet-100/50 rounded-md text-sm w-fit">
+                                <i class="fi fi-tr-file-edit mt-1 text-blue-800"></i>
+                                <span>Updated {{ $seeker->updated_at->diffForHumans() }}</span>
+                            </div>
+                        </div>
+                        <button class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center justify-center border-2 border-gray-200 bg-blue-800 text-white mt-2 font-medium">
+                            <i class="fi fi-sr-pencil"></i>
+                            <span class="mb-1">Edit Profile</span>
+                        </button>
+                    </section>
+                </main>
+            </div>
+            <div class="absolute h-25 md:h-40 top-1/4 md:top-1/2 -translate-y-1/2 left-5 md:left-10 items-end flex gap-5">
+                <img class="w-25 md:w-40 h-full rounded-md border-3 border-white shadow-md  bg-blue-500 " src="" alt="">
+                <section class="hidden md:flex h-32 flex-col gap-5">
                     <h1 class="text-3xl text-white font-semibold">
                         {{ $seeker_name }}
                     </h1>
@@ -34,7 +78,7 @@ $seeker_name = $seeker->first_name . " " . $seeker->last_name;
                     </section>
                 </section>
             </div>
-            <section class="absolute bottom-0 px-10 h-25 w-full border-2 border-gray-200">
+            <section class="hidden md:block absolute bottom-0 px-10 h-25 w-full border-2 border-gray-200">
                 <main class="flex gap-3 items-center h-20 w-full border-t-2 border-gray-200 text-gray-700 font-medium">
                     <div class="px-2 py-1 flex gap-2 items-center bg-violet-100/50 rounded-md">
                         <i class="fi fi-rr-envelope mt-1 text-blue-800"></i>
@@ -51,11 +95,11 @@ $seeker_name = $seeker->first_name . " " . $seeker->last_name;
                 </main>
             </section>
         </section>
-        <section class="grid grid-cols-[2fr_1fr] gap-10">
+        <section class="grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-10">
             <main class="flex flex-col gap-10">
                 <section class="p-5 flex flex-col gap-5 rounded-xl bg-white border-2 border-gray-200">
                     <div class="flex w-full justify-between">
-                        <div class="flex w-full gap-2 items-center font-semibold text-2xl">
+                        <div class="flex w-full gap-2 items-center font-semibold text-xl md:text-2xl">
                             <i class="fi fi-tr-newspaper text-blue-800"></i>
                             <h1>Professional Summary</h1>
                         </div>
@@ -72,7 +116,7 @@ $seeker_name = $seeker->first_name . " " . $seeker->last_name;
             </main>
             <main class="flex flex-col gap-10">
                 <section class="flex flex-col h-fit gap-5 p-5 rounded-xl bg-white border-2 border-gray-200">
-                    <header class="flex justify-between items-center text-xl font-medium">
+                    <header class="flex justify-between items-center text-lg md:text-xl font-medium">
                         <div class="flex gap-2">
                             <i class="fi fi-ss-star-christmas mt-0.5 text-blue-800"></i>
                             Matched Jobs Openings

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CareerSeeker;
 use App\Models\CareerSeekerCv;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -18,23 +19,31 @@ class SeekerCvController extends Controller
         return $disk;
     }
 
-    private function cv(): CareerSeekerCv
+    private function cvFor(CareerSeeker $seeker): CareerSeekerCv
     {
-        $seeker = Auth::user()->seeker;
         $cv = $seeker->cv;
         abort_unless($cv && $this->disk()->exists($cv->file_path), 404);
+
         return $cv;
     }
 
-    public function view()
+    public function view(CareerSeeker $seeker)
     {
-        $cv = $this->cv();
-        return $this->disk()->response($cv->file_path, $cv->original_name);
+        $cv = $this->cvFor($seeker);
+
+        if ($cv->extension !== 'pdf') {
+            return $this->disk()->download($cv->file_path, $cv->original_name);
+        }
+
+        return response()
+            ->file($this->disk()->path($cv->file_path), ['Content-Type' => 'application/pdf'])
+            ->setContentDisposition('inline', $cv->original_name, \Illuminate\Support\Str::ascii($cv->original_name));
     }
 
-    public function download()
+    public function download(CareerSeeker $seeker)
     {
-        $cv = $this->cv();
+        $cv = $this->cvFor($seeker);
+
         return $this->disk()->download($cv->file_path, $cv->original_name);
     }
 
@@ -65,7 +74,6 @@ class SeekerCvController extends Controller
         if ($old && $old->file_path !== $path) {
             Storage::disk('local')->delete($old->file_path);
         }
-
         return back()->with('status', 'CV updated.');
     }
 }
