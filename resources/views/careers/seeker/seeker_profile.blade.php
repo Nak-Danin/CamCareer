@@ -8,8 +8,8 @@ $seeker_name = $seeker->first_name . " " . $seeker->last_name;
             <!-- Button Link -->
             <div class="flex justify-end gap-3 font-medium">
                 <button class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center border-2 bg-white border-gray-200"><i class="fi fi-rr-share"></i><span class="mb-1">Share Profile</span></button>
-                <button class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center border-2 bg-white border-gray-200 text-blue-800"><i class="fi fi-br-download"></i><span class="mb-1">Dowbload PDF CV</span></button>
-                <button class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center border-2 border-gray-200 bg-blue-800 text-white"><i class="fi fi-sr-pencil"></i><span class="mb-1">Edit Profile</span></button>
+                <a href="{{ route('cv.download', ['seeker' => $seeker]) }}" class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center border-2 bg-white border-gray-200 text-blue-800"><i class="fi fi-br-download"></i><span class="mb-1">Dowbload PDF CV</span></a>
+                <a href="{{ route('seeker.profile.edit') }}" class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center border-2 border-gray-200 bg-blue-800 text-white"><i class="fi fi-sr-pencil"></i><span class="mb-1">Edit Profile</span></a>
             </div>
         </section>
         <section class="w-full h-100 md:h-100 relative border-2 border-gray-200 rounded-xl">
@@ -19,7 +19,7 @@ $seeker_name = $seeker->first_name . " " . $seeker->last_name;
                     <i class="fi fi-rr-share"></i>
                 </div>
                 <div class="py-2 px-3 bg-blue-300/50 rounded-md">
-                    <i class="fi fi-br-download"></i>
+                    <a href="{{ route('cv.download', ['seeker' => $seeker]) }}"><i class="fi fi-br-download"></i></a>
                 </div>
             </aside>
             <div class="h-3/4 md:h-1/2 w-full bg-white rounded-b-xl ">
@@ -52,10 +52,10 @@ $seeker_name = $seeker->first_name . " " . $seeker->last_name;
                                 <span>Updated {{ $seeker->updated_at->diffForHumans() }}</span>
                             </div>
                         </div>
-                        <button class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center justify-center border-2 border-gray-200 bg-blue-800 text-white mt-2 font-medium">
+                        <a href="{{ route('seeker.profile.edit') }}" class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center justify-center border-2 border-gray-200 bg-blue-800 text-white mt-2 font-medium">
                             <i class="fi fi-sr-pencil"></i>
                             <span class="mb-1">Edit Profile</span>
-                        </button>
+                        </a>
                     </section>
                 </main>
             </div>
@@ -103,10 +103,6 @@ $seeker_name = $seeker->first_name . " " . $seeker->last_name;
                             <i class="fi fi-tr-newspaper text-blue-800"></i>
                             <h1>Professional Summary</h1>
                         </div>
-                        <button class="cursor-pointer text-sm flex gap-2 items-center text-blue-800 font-semibold">
-                            <i class="fi fi-sr-pencil"></i>
-                            <span class="mb-1">Edit</span>
-                        </button>
                     </div>
                     <span>{{ $seeker->bio }}</span>
                 </section>

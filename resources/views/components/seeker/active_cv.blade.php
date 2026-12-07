@@ -38,10 +38,10 @@
                 </p>
             </div>
         </div>
-        <div class="mt-4 flex flex-wrap gap-2">
+        <div class="mt-4 flex flex-wrap md:flex-nowrap gap-2">
             @can('viewCv', $seeker)
             <a href="{{ route('cv.view', ['seeker' => $seeker]) }}" target="_blank" rel="noopener"
-                class="flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50">
+                class="w-fit flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50">
                 <i class="fi fi-rr-eye mt-1"></i> View
             </a>
 

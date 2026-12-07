@@ -66,6 +66,8 @@ Route::middleware(['auth', 'no.employers'])->group(function () {
     Route::get('/profile', [SeekerProfileController::class, 'index'])->name('seeker.profile');
     //SeekerProfileEdit
     Route::get('/profile/edit', [SeekerProfileController::class, 'edit'])->name('seeker.profile.edit');
+    //SeekerProfileUpdate
+    Route::patch('/profile/update', [SeekerProfileController::class, 'update'])->name('seeker.profile.update');
 });
 
 
