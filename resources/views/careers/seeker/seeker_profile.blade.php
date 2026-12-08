@@ -1,5 +1,6 @@
 @php
 $seeker_name = $seeker->first_name . " " . $seeker->last_name;
+$profile_pic = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('resources/images/image.png');
 @endphp
 <x-layouts.master-layout>
     <main class="flex flex-col gap-10 p-4 md:p-8">
@@ -60,7 +61,7 @@ $seeker_name = $seeker->first_name . " " . $seeker->last_name;
                 </main>
             </div>
             <div class="absolute h-25 md:h-40 top-1/4 md:top-1/2 -translate-y-1/2 left-5 md:left-10 items-end flex gap-5">
-                <img class="w-25 md:w-40 h-full rounded-md border-3 border-white shadow-md  bg-blue-500 " src="" alt="">
+                <img class="w-25 md:w-40 h-full rounded-md border-3 border-white shadow-md object-cover object-center" src="{{ $profile_pic }}" alt="Profile-pic">
                 <section class="hidden md:flex h-32 flex-col gap-5">
                     <h1 class="text-3xl text-white font-semibold">
                         {{ $seeker_name }}

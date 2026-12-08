@@ -64,7 +64,7 @@ $company = Auth::user()->company;
                 <i class="text-xl fa-regular fa-circle-question"></i>
                 <i class="text-xl fa-solid fa-grip-lines-vertical"></i>
                 <a href="{{ route('seeker.profile') }}">
-                    <img class="w-[30px] h-[30px] rounded-md" src="{{$seeker->profile ? Storage::url($seeker->profile) : Vite::asset('resources/images/image.png') }}" alt="Seeker Profile">
+                    <img class="w-[30px] h-[30px] rounded-md object-cover object-center" src="{{$seeker->profile ? Storage::url($seeker->profile) : Vite::asset('resources/images/image.png') }}" alt="Seeker Profile">
                 </a>
                 <form class="hidden md:block" action="{{ route('logout') }}" method="POST">
                     @csrf

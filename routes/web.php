@@ -68,6 +68,8 @@ Route::middleware(['auth', 'no.employers'])->group(function () {
     Route::get('/profile/edit', [SeekerProfileController::class, 'edit'])->name('seeker.profile.edit');
     //SeekerProfileUpdate
     Route::patch('/profile/update', [SeekerProfileController::class, 'update'])->name('seeker.profile.update');
+    //RemoveProfilePic
+    Route::patch('/profile/removeProfilePic', [SeekerProfileController::class, 'removeProfilePic'])->name('seeker.profile.removeProfilePic');
 });
 
 

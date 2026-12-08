@@ -32,9 +32,9 @@ $photo = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('resour
                     accept="image/jpeg,image/png,image/webp" class="sr-only">
             </label>
 
-            <form method="POST" action="">
+            <form method="POST" action="{{ route('seeker.profile.removeProfilePic') }}" enctype="multipart/form-data">
                 @csrf
-                @method('DELETE')
+                @method('PATCH')
                 <button type="submit" @disabled(!$seeker->profile)
                     class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-slate-100 disabled:hover:text-slate-600">
                     <i class="fi fi-rr-trash mt-0.5"></i> Remove

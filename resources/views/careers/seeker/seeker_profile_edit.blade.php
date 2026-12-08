@@ -87,7 +87,6 @@ $seeker = $user->seeker;
                         </div>
                     </x-shared.card>
                 </form>
-
                 {{-- ============ Right: side cards ============ --}}
                 <aside class="flex flex-col gap-6">
                     <x-seeker.profile_picture_card :seeker="$seeker" />
