@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Career;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -15,22 +14,22 @@ class SeekerProfileController extends Controller
     public function index()
     {
         $seeker = Auth::user()->seeker;
-        $matchedJobs = Career::availableCareers()->whereLike('title', "%{$seeker->title}%")->get();
+        $matchedJobs = Career::availableCareers()->whereLike('title', "%{$seeker->title}%")->paginate(3);
         $applications = $seeker->applications()->with('career.company')->latest()->get();
         return view('careers.seeker.seeker_profile', compact('seeker', 'matchedJobs', 'applications'));
     }
+
     public function edit()
     {
-        return view('careers.seeker.seeker_profile_edit');
+        $user = Auth::user();
+        $seeker = $user->seeker;
+        return view('careers.seeker.seeker_profile_edit', compact('user', 'seeker'));
     }
-
-
 
     public function update(Request $request)
     {
         $user = Auth::user();
         $seeker = $user->seeker;
-
         $validated = $request->validate([
             // Seeker information
             'first_name' => ['required', 'string', 'max:255'],
@@ -48,72 +47,58 @@ class SeekerProfileController extends Controller
                 Rule::unique('users', 'email')
                     ->ignore($user->user_id, 'user_id'),
             ],
-
-            // Profile picture (optional)
-            'profile' => [
-                'nullable',
-                'image',
-                'mimes:png,jpg,jpeg,webp',
-                'max:5120',
-            ],
         ]);
+        DB::transaction(function () use ($user, $seeker, $validated) {
 
-        $oldProfile = $seeker->profile;
-        $newProfile = null;
+            // Update users table
+            $user->update([
+                'email' => $validated['email'],
+            ]);
 
-        // Upload new profile picture if provided
-        if ($request->hasFile('profile')) {
-            $newProfile = $request->file('profile')
-                ->store('profile/seeker', 'public');
-
-            $validated['profile'] = $newProfile;
-        }
-
-        try {
-            DB::transaction(function () use ($user, $seeker, $validated) {
-
-                // Update users table
-                $user->update([
-                    'email' => $validated['email'],
-                ]);
-
-                // Update seekers table
-                $seeker->update([
-                    'first_name' => $validated['first_name'],
-                    'last_name'  => $validated['last_name'],
-                    'title'      => $validated['title'],
-                    'bio'        => $validated['bio'],
-                    'phone'      => $validated['phone'],
-                    'location'   => $validated['location'],
-
-                    // Only update when a new image was uploaded
-                    ...(
-                        array_key_exists('profile', $validated)
-                        ? ['profile' => $validated['profile']]
-                        : []
-                    ),
-                ]);
-            });
-        } catch (\Throwable $e) {
-
-            // Delete newly uploaded image if database update fails
-            if ($newProfile) {
-                Storage::disk('public')->delete($newProfile);
-            }
-
-            throw $e;
-        }
-
-        // Delete old image only after successful database update
-        if ($newProfile && $oldProfile) {
-            Storage::disk('public')->delete($oldProfile);
-        }
-
+            // Update seekers table
+            $seeker->update([
+                'first_name' => $validated['first_name'],
+                'last_name'  => $validated['last_name'],
+                'title'      => $validated['title'],
+                'bio'        => $validated['bio'],
+                'phone'      => $validated['phone'],
+                'location'   => $validated['location'],
+            ]);
+        });
         return redirect()
             ->route('seeker.profile')
-            ->with('status', 'Your profile has been updated successfully!');
+            ->with('status', 'Your profile information has been updated successfully!');
     }
 
+    public function updateProfilePic(Request $request)
+    {
+        $user = Auth::user();
+        $seeker = $user->seeker;
+        $msg = "upload profile sucessfully";
+        $request->validate([
+            'profile' => ['required', 'image', 'mimes:png,jpg,webp,jpeg', 'max:5120']
+        ]);
+        $oldProfile = $seeker->profile;
+
+        //store new picture
+        $newProfile = $request->file('profile')->store('profile/seeker', 'public');
+        try {
+            //update new picture_path into db
+            $seeker->update([
+                'profile' => $newProfile,
+            ]);
+            $msg = "Update Profile successfully";
+        } catch (\Throwable $e) {
+            //delete new picture if db failed to update
+            Storage::disk('public')->delete($newProfile);
+            throw $e;
+        }
+        //Delete old picture if db succeed
+        if ($oldProfile) {
+            Storage::disk('public')->delete($oldProfile);
+        }
+        return redirect()->route('seeker.profile.edit')->with('success', $msg);
+    }
     public function removeProfilePic()
     {
         $user = Auth::user();
@@ -125,6 +110,6 @@ class SeekerProfileController extends Controller
             ]);
             Storage::disk('public')->delete($oldProfile);
         }
-        return redirect()->route('seeker.profile')->with('success', 'Remove Profile Successfully');
+        return redirect()->route('seeker.profile.edit')->with('success', 'Remove Profile Successfully');
     }
 }

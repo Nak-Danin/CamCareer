@@ -1,12 +1,3 @@
-<?php
-
-use Illuminate\Support\Facades\Auth;
-
-$user = Auth::user();
-$seeker = $user->seeker;
-
-?>
-
 <x-layouts.master-layout>
     <main class="flex flex-col gap-3 md:gap-5">
         <header class="bg-white">

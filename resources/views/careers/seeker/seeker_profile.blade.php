@@ -112,19 +112,21 @@ $profile_pic = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('
                 </section>
             </main>
             <main class="flex flex-col gap-10">
-                <section class="flex flex-col h-fit gap-5 p-5 rounded-xl bg-white border-2 border-gray-200">
+                <section id="matched-jobs" class="flex flex-col h-fit gap-5 p-5 rounded-xl bg-white border-2 border-gray-200 scroll-mt-24 scroll-smooth">
                     <header class="flex justify-between items-center text-lg md:text-xl font-medium">
                         <div class="flex gap-2">
                             <i class="fi fi-ss-star-christmas mt-0.5 text-blue-800"></i>
                             Matched Jobs Openings
                         </div>
-                        <a class="text-blue-800 text-base" href="">View All</a>
                     </header>
                     <ul class="flex flex-col gap-2">
                         @foreach ($matchedJobs as $job)
                         <x-seeker.matched-job_batch :job='$job' />
                         @endforeach
                     </ul>
+                    <div>
+                        {{ $matchedJobs->fragment('matched-jobs')->links() }}
+                    </div>
                 </section>
                 <x-seeker.active_cv :seeker="$seeker" />
             </main>

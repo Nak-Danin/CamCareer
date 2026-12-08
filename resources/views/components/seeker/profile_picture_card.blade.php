@@ -20,19 +20,23 @@ $photo = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('resour
         </div>
 
         <div class="grid w-full grid-cols-2 gap-3">
-            {{-- Belongs to #profile-form via the form attribute, so the file is sent with "Save Changes" --}}
-            <label for="profile-photo"
-                class="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100 has-focus-visible:ring-2 has-focus-visible:ring-blue-300">
-                @if($seeker->profile)
-                <i class="fi fi-rr-upload mt-0.5"></i> Change Photo
-                @else
-                <i class="fi fi-rr-upload mt-0.5"></i> Upload Photo
-                @endif
-                <input id="profile-photo" type="file" name="profile" form="profile-form"
-                    accept="image/jpeg,image/png,image/webp" class="sr-only">
-            </label>
+            <form id="uploadPhoto" method="POST" enctype="multipart/form-data" action="{{ route('seeker.updateProfilePic') }}">
+                @csrf
+                @method('PATCH')
+                {{-- Belongs to #profile-form via the form attribute, so the file is sent with "Save Changes" --}}
+                <label for="profile-photo"
+                    class="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100 has-focus-visible:ring-2 has-focus-visible:ring-blue-300">
+                    @if($seeker->profile)
+                    <i class="fi fi-rr-upload mt-0.5"></i> Change Photo
+                    @else
+                    <i class="fi fi-rr-upload mt-0.5"></i> Upload Photo
+                    @endif
+                    <input id="profile-photo" type="file" name="profile"
+                        accept="image/jpeg,image/png,image/webp" class="sr-only">
+                </label>
+            </form>
 
-            <form method="POST" action="{{ route('seeker.profile.removeProfilePic') }}" enctype="multipart/form-data">
+            <form id="removePhotoForm" method="POST" action="{{ route('seeker.profile.removeProfilePic') }}">
                 @csrf
                 @method('PATCH')
                 <button type="submit" @disabled(!$seeker->profile)
@@ -49,9 +53,32 @@ $photo = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('resour
         <p class="w-full rounded-lg bg-slate-50 px-3 py-2.5  text-sm leading-relaxed text-slate-500">
             <span class="font-semibold text-slate-700">Tip:</span> Recommended square photo 400&times;400px. JPG, PNG or WebP format up to 5MB.
         </p>
+        {{-- Actions --}}
+        <div class="w-full flex items-center justify-end gap-3 border-t border-slate-100 pt-6">
+            <a href="{{ route('seeker.profile.edit') }}"
+                class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50">
+                Cancel
+            </a>
+            <button type="submit" form="uploadPhoto"
+                class="flex cursor-pointer items-center gap-2 rounded-lg bg-blue-800 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
+                <i class="fi fi-rr-check mt-0.5"></i> Save Changes
+            </button>
+        </div>
     </div>
+    @if (session('success'))
+    <script>
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: @json(session('success')),
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+        });
+    </script>
+    @endif
 </x-shared.card>
-
 <script>
     // Instant preview of the chosen photo before saving
     document.getElementById('profile-photo').addEventListener('change', function() {
