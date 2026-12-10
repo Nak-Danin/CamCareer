@@ -3,7 +3,7 @@
         <header class="bg-white">
             <div class="flex gap-2 text-gray-600 px-5 md:px-35 py-2 md:py-5 border-b-2 border-gray-200 font-semibold">
                 <a href="{{ route('seeker.profile', ['seeker' => $seeker]) }}">Job Seeker Profile /</a>
-                <span class="text-gray-900">Edit Profile</span>
+                <span class="text-blue-800">Edit Profile</span>
             </div>
             <div class="flex flex-col gap-2 py-2 md:py-5 px-5 md:px-35">
                 <div class="flex gap-2 item-start">
@@ -22,7 +22,7 @@
                     @csrf
                     @method('PATCH')
 
-                    <x-shared.card class="flex flex-col gap-6 p-6 md:p-8">
+                    <x-shared.card class="flex flex-col p-6 md:p-8">
 
                         @if (session('status'))
                         <p class="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{{ session('status') }}</p>

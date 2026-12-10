@@ -58,7 +58,7 @@ $weekStart->addWeek();
                 </form>
 
                 {{-- Export --}}
-                <a href="{{ route('dashboard.export-pdf', ['month' => $selectedMonth]) }}"
+                <a target="_blank" href="{{ route('dashboard.export-pdf', ['month' => $selectedMonth]) }}"
                     class="btn-outlined flex gap-3 items-center">
                     <i class="fi fi-bs-download"></i>
                     Export Report

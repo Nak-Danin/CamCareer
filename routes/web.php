@@ -5,6 +5,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CareerController;
 use App\Http\Controllers\EmployerCareerController;
 use App\Http\Controllers\EmployerDashboardController;
+use App\Http\Controllers\EmployerSeeker;
+use App\Http\Controllers\EmployerSeekerController;
 use App\Http\Controllers\FindJobController;
 use App\Http\Controllers\InterviewController;
 use App\Http\Controllers\SeekerCompanyController;
@@ -219,6 +221,16 @@ Route::middleware(['auth', 'employer'])->group(function () {
         EmployerDashboardController::class,
         'exportPdf'
     ])->name('dashboard.export-pdf');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Employer to Seeker
+    |--------------------------------------------------------------------------
+    */
+    Route::get('employer/seekers/{seeker}', [EmployerSeekerController::class, 'show'])
+        ->name('seekers.show')
+        ->can('viewProfile', 'seeker')
+        ->middleware('throttle:60,1');
 });
 
 /*

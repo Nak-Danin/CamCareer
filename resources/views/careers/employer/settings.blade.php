@@ -12,7 +12,7 @@
                     <h1 class="flex gap-3 items-center font-medium text-xl"><i class="fi fi-rr-user text-blue-800"></i>Account & Profile</h1>
                     <div class="grid grid-cols-[1fr_5fr] gap-8">
                         <aside class="flex flex-col gap-3 items-center">
-                            <img class="w-full h-[110px] border-2 border-gray-200 object-cover rounded-lg" src="{{ $company->logo_url ? Storage::url($company->logo_url) : Vite::asset('resources/images/image.png') }}" alt="Company Logo">
+                            <img class="w-full h-27.5 border-2 border-gray-200 object-cover rounded-lg" src="{{ $company->logo_url ? Storage::url($company->logo_url) : Vite::asset('resources/images/image.png') }}" alt="Company Logo">
                             <button class="text-blue-800 cursor-pointer font-medium">View Logo</button>
                         </aside>
                         <div class="flex flex-col gap-5">
@@ -42,7 +42,7 @@
                 <aside class="border-2 border-gray-100 bg-white rounded-md flex flex-col gap-5 p-5 pb-10">
                     <h1 class="text-xl font-medium flex items-center gap-2"><i class="fi fi-rs-building text-blue-800"></i>Company & Branding</h1>
                     <h1 class="text-gray-700 font-medium">Company Description</h1>
-                    <textarea disabled class="h-[100px] p-2 border-2 border-gray-200" name="" id="">{{ $company->description }}</textarea>
+                    <textarea disabled class="h-30 p-2 border-2 border-gray-200" name="" id="">{{ $company->description }}</textarea>
                 </aside>
                 <aside class="border-2 border-gray-100 bg-white rounded-md flex flex-col gap-5 p-5">
                     <h1 class="text-description font-medium flex items-center justify-between">Current Plan<span class="bg-blue-200/70 text-blue-800 rounded-md h-fit px-3 py-1 text-sm ">Enterprise</span></h1>
@@ -58,8 +58,8 @@
                             <span>{{ $activeJobCount }} / {{ $maxJob }}</span>
                         </section>
                         <div class="relative w-full">
-                            <span class="h-[10px] w-full rounded-md bg-gray-200 absolute top-0 z-1"></span>
-                            <span class="h-[10px] rounded-md bg-blue-800 absolute top-0 z-10" style="width:{{ $percentageActiveJobCount }}%;"></span>
+                            <span class="h-2.5 w-full rounded-md bg-gray-200 absolute top-0 z-1"></span>
+                            <span class="h-2.5 rounded-md bg-blue-800 absolute top-0 z-10" style="width:{{ $percentageActiveJobCount }}%;"></span>
                         </div>
                     </div>
                     <a href="" class="text-center py-2 rounded-md font-medium text-md mt-3 bg-blue-800 hover:bg-blue-800/90 text-white">Manage Subscription</a>

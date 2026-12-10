@@ -31,7 +31,7 @@ class CareerSeekerPolicy
         if (!$companyId) {
             return false;
         }
-        return $seeker->applications()->whereHas('career', fn($q) => $q->where('company_id', $companyId))->exist();
+        return $seeker->applications()->whereHas('career', fn($q) => $q->where('company_id', $companyId))->exists();
     }
 
     //Upload Cv / Replace: for Cv Owner only

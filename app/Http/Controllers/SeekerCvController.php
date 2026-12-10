@@ -4,10 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\CareerSeeker;
 use App\Models\CareerSeekerCv;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class SeekerCvController extends Controller
 {
@@ -32,12 +33,21 @@ class SeekerCvController extends Controller
         $cv = $this->cvFor($seeker);
 
         if ($cv->extension !== 'pdf') {
-            return $this->disk()->download($cv->file_path, $cv->original_name);
+            return $this->disk()->download(
+                $cv->file_path,
+                $cv->original_name
+            );
         }
 
-        return response()
-            ->file($this->disk()->path($cv->file_path), ['Content-Type' => 'application/pdf'])
-            ->setContentDisposition('inline', $cv->original_name, \Illuminate\Support\Str::ascii($cv->original_name));
+        return response()->file(
+            $this->disk()->path($cv->file_path),
+            [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="' .
+                    Str::ascii($cv->original_name) . '"',
+                'X-Content-Type-Options' => 'nosniff',
+            ]
+        );
     }
 
     public function download(CareerSeeker $seeker)
@@ -50,30 +60,39 @@ class SeekerCvController extends Controller
     // Upload the first CV or replace the existing one
     public function store(Request $request)
     {
+        // Non-seeker accounts (e.g. company users) have no seeker profile
+        $seeker = $request->user()->seeker;
+        abort_unless($seeker, 403);
+        Gate::authorize('manageCv', $seeker);
+
         $request->validate([
             'cv' => ['required', 'file', 'mimes:pdf,doc,docx', 'max:5120'], // 5 MB
         ]);
 
-        $seeker = Auth::user()->seeker;
-        $file   = $request->file('cv');
-
+        $file = $request->file('cv');
         $path = $file->store("cvs/{$seeker->seeker_id}", 'local');
+        $old  = $seeker->cv;
 
-        $old = $seeker->cv;
-
-        $seeker->cv()->updateOrCreate(
-            ['seeker_id' => $seeker->seeker_id],
-            [
-                'original_name' => $file->getClientOriginalName(),
-                'file_path'     => $path,
-                'file_size'     => $file->getSize(),
-            ]
-        );
+        try {
+            $seeker->cv()->updateOrCreate(
+                ['seeker_id' => $seeker->seeker_id],
+                [
+                    'original_name' => $file->getClientOriginalName(),
+                    'file_path'     => $path,
+                    'file_size'     => $file->getSize(),
+                ]
+            );
+        } catch (\Throwable $e) {
+            // Don't leave an orphaned upload behind if the DB write fails
+            $this->disk()->delete($path);
+            throw $e;
+        }
 
         // Delete the old file only after the new one is saved
         if ($old && $old->file_path !== $path) {
-            Storage::disk('local')->delete($old->file_path);
+            $this->disk()->delete($old->file_path);
         }
+
         return back()->with('status', 'CV updated.');
     }
 }

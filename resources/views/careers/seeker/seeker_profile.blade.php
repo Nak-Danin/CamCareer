@@ -9,7 +9,7 @@ $profile_pic = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('
             <!-- Button Link -->
             <div class="flex justify-end gap-3 font-medium">
                 <button class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center border-2 bg-white border-gray-200"><i class="fi fi-rr-share"></i><span class="mb-1">Share Profile</span></button>
-                <a href="{{ route('cv.download', ['seeker' => $seeker]) }}" class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center border-2 bg-white border-gray-200 text-blue-800"><i class="fi fi-br-download"></i><span class="mb-1">Dowbload PDF CV</span></a>
+                <a href="{{ route('cv.download', ['seeker' => $seeker]) }}" class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center border-2 bg-white border-gray-200 text-blue-800"><i class="fi fi-br-download"></i><span class="mb-1">Dowbload CV</span></a>
                 <a href="{{ route('seeker.profile.edit') }}" class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center border-2 border-gray-200 bg-blue-800 text-white"><i class="fi fi-sr-pencil"></i><span class="mb-1">Edit Profile</span></a>
             </div>
         </section>
@@ -23,7 +23,7 @@ $profile_pic = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('
                     <a href="{{ route('cv.download', ['seeker' => $seeker]) }}"><i class="fi fi-br-download"></i></a>
                 </div>
             </aside>
-            <div class="h-3/4 md:h-1/2 w-full bg-white rounded-b-xl ">
+            <div class="h-3/4 md:h-1/2 w-full bg-white rounded-b-xl">
                 <!-- This is for mobile app viewport -->
                 <main class="flex md:hidden flex-col gap-1 px-5">
                     <h1 class="text-2xl font-semibold mt-15">
@@ -79,8 +79,8 @@ $profile_pic = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('
                     </section>
                 </section>
             </div>
-            <section class="hidden md:block absolute bottom-0 px-10 h-25 w-full border-2 border-gray-200">
-                <main class="flex gap-3 items-center h-20 w-full border-t-2 border-gray-200 text-gray-700 font-medium">
+            <section class="hidden md:block absolute bottom-0 px-10 h-25 w-full">
+                <main class="flex gap-3 items-center h-20 w-full text-gray-700 font-medium">
                     <div class="px-2 py-1 flex gap-2 items-center bg-violet-100/50 rounded-md">
                         <i class="fi fi-rr-envelope mt-1 text-blue-800"></i>
                         <span>{{ $seeker->user->email }}</span>
@@ -105,7 +105,7 @@ $profile_pic = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('
                             <h1>Professional Summary</h1>
                         </div>
                     </div>
-                    <span>{{ $seeker->bio }}</span>
+                    <span class="text-lg text-gray-800 text-justify text-pretty hyphens-auto">{{ $seeker->bio }}</span>
                 </section>
                 <section class="p-5 rounded-xl bg-white border-2 border-gray-200">
                     <x-seeker.applications_pipeline :seeker='$seeker' :applications="$applications" />
@@ -113,12 +113,13 @@ $profile_pic = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('
             </main>
             <main class="flex flex-col gap-10">
                 <section id="matched-jobs" class="flex flex-col h-fit gap-5 p-5 rounded-xl bg-white border-2 border-gray-200 scroll-mt-24 scroll-smooth">
-                    <header class="flex justify-between items-center text-lg md:text-xl font-medium">
+                    <header class="flex justify-between items-center text-xl font-medium">
                         <div class="flex gap-2">
                             <i class="fi fi-ss-star-christmas mt-0.5 text-blue-800"></i>
                             Matched Jobs Openings
                         </div>
                     </header>
+                    @if ($matchedJobs->count() > 0)
                     <ul class="flex flex-col gap-2">
                         @foreach ($matchedJobs as $job)
                         <x-seeker.matched-job_batch :job='$job' />
@@ -127,6 +128,12 @@ $profile_pic = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('
                     <div>
                         {{ $matchedJobs->fragment('matched-jobs')->links() }}
                     </div>
+                    @else
+                    <p class="text-lg text-gray-600 text-justify hyphens-auto">
+                        We couldn't find any jobs matching your current profile.
+                        Please check back later for new opportunities
+                    </p>
+                    @endif
                 </section>
                 <x-seeker.active_cv :seeker="$seeker" />
             </main>

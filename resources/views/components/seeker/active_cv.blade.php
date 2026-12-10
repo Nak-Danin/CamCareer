@@ -2,7 +2,7 @@
 
 @php $cv = $seeker->cv; @endphp
 
-<div class="flex flex-col gap-4 rounded-2xl border-2 border-gray-200 bg-white p-6">
+<div {{ $attributes->merge(['class' => 'flex flex-col gap-4 rounded-2xl border-2 border-gray-200 bg-white p-6']) }}>
     <header class="flex items-center gap-2 text-xl font-semibold">
         <i class="fi fi-rr-document mt-1 text-blue-800"></i>
         <span>Active CV &amp; Resume</span>
@@ -17,9 +17,11 @@
     @enderror
 
     @if ($cv)
+    @can('manageCv', $seeker)
     <span class="w-fit rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
         Ready for Application
     </span>
+    @endcan
 
     <div class="rounded-xl border border-slate-200 bg-indigo-50/60 p-5">
         <div class="flex items-start gap-4">
@@ -65,6 +67,7 @@
     </div>
     @else
     {{-- Empty state: no CV uploaded yet --}}
+    @can('manageCv', $seeker)
     <div class="rounded-xl border border-dashed border-slate-300 p-6 text-center">
         <p class="text-slate-600">You haven't uploaded a CV yet.</p>
 
@@ -77,5 +80,12 @@
             </label>
         </form>
     </div>
+    @else
+    @can('viewProfile', $seeker)
+    <div class="rounded-xl border border-dashed border-slate-300 p-6 text-center">
+        <p class="text-slate-600">No CV available.</p>
+    </div>
+    @endcan
+    @endcan
     @endif
 </div>

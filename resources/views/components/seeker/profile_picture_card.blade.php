@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Vite;
 $photo = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('resources/images/image.png');
 @endphp
 
-<x-shared.card title="Profile Picture" icon="fi fi-rc-circle-user">
+<x-shared.card title="Profile Picture">
     <div class="flex flex-col items-center gap-4">
         <div class="relative">
             <img id="photo-preview" src="{{ $photo }}" alt="{{ $seeker->seeker_name }}"

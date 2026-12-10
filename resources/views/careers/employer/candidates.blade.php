@@ -1,9 +1,9 @@
 <x-layouts.employer-layout heading=''>
-    <div class="flex gap-2 items-center">
-        <a href="{{ route('employer.candidates') }}" class="text-gray-800 text-base font-medium ">Candidates</a>
-        <i class="fi fi-bs-greater-than text-[8px] text-gray-600 mt-1"></i>
+    <div class="flex gap-2 items-center text-lg">
+        <a href="{{ route('employer.candidates') }}" class="text-gray-800 font-medium ">Candidates</a>
+        <i class="fi fi-rs-angle-small-right mt-1.5"></i>
         <a href="{{ route('employer.viewJob',['career' => $career->slug]) }}" class="font-medium">{{ $career->title }} </a>
-        <i class="fi fi-bs-greater-than text-[8px] text-gray-600 mt-1"></i>
+        <i class="fi fi-rs-angle-small-right mt-1.5"></i>
         <span class="text-blue-800 font-medium">Pipeline</span>
     </div>
     <x-shared.job_heading :career="$career" />

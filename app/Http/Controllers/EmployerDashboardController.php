@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Application;
-use App\Models\Career;
+use Spatie\Browsershot\Browsershot;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -86,7 +85,15 @@ class EmployerDashboardController extends Controller
             'selected_candidates' => $selectedCandidateInfo
         ];
         $fileName = 'Monthly_Recruitment_Report_' . $selectedDate->format('F_Y');
+
         return Pdf::view('careers.employer.monthly_report', $data)
+            ->withBrowsershot(function (Browsershot $browsershot) {
+                $browsershot
+                    // Pinned to Chrome 152: Chrome 158 crashes on launch (0xC000007B) on this machine.
+                    ->setChromePath('C:\Users\USER\.cache\puppeteer\chrome\win64-152.0.7977.42\chrome-win64\chrome.exe')
+                    ->noSandbox()
+                    ->addChromiumArguments(['disable-gpu']);
+            })
             ->format('a4')
             ->name($fileName . '.pdf');
     }

@@ -319,6 +319,7 @@ class EmployerCareerController extends Controller
     public function jobApplications(Career $career)
     {
         // 1. Load the relationships onto the career model to prevent N+1 queries
+        session(['current_job_slug' => $career->slug]);
         $career->load('applications.seeker');
         $applications = $career->applications;
         return view('careers.employer.candidates', compact('career', 'applications'));
