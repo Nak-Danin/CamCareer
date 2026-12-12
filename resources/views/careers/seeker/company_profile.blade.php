@@ -5,7 +5,7 @@ $companyLogo = $company->logo_url;
 <x-layouts.master-layout>
     <main class="w-full flex flex-col gap-4 md:gap-10 mb-10">
         <!-- NavaBar-->
-        <section class="w-full flex justify-between px-4 py-4 md:py-1 md:px-10 md:py-4 bg-white">
+        <section class="w-full flex justify-between px-4 py-4 md:px-10 md:py-4 bg-white">
             <aside class="flex gap-1 items-center font-medium text-md">
                 <a href="{{ route('seeker.companies') }}" class="flex gap-2 items-center text-blue-900">
                     <span>Companies</span>
@@ -27,7 +27,7 @@ $companyLogo = $company->logo_url;
             </aside>
             <aside class="grid grid-cols-1 items-center md:grid-cols-2 w-full bg-white h-30 md:h-50 p-2 md:p-8 rounded-b-md ">
                 <div class="flex gap-2 md:gap-5 items-center w-full ">
-                    <img class="rounded-md border-3 md:border-4 border-gray-200 object-cover h-20 w-20 md:h-30 md:w-30" src="{{ $companyLogo ?? Vite::asset('resources/images/image.png') }}" alt="">
+                    <img class="rounded-md border-3 md:border-4 border-gray-200 object-cover h-20 w-20 md:h-30 md:w-30" src="{{ $companyLogo ? Storage::url($companyLogo) : Vite::asset('resources/images/image.png') }}" alt="">
                     <div class="flex flex-col gap-1 font-medium text-gray-700">
                         <div class="flex gap-2 items-center">
                             <h1 class="text-lg md:text-2xl">{{ $company->company_name }}</h1>
@@ -43,9 +43,13 @@ $companyLogo = $company->logo_url;
                                 {{ $company->industry }}
                             </span>
                         </div>
-                        <a href="https://{{ $company->website }}" target="_blank" class="text-xs md:text-base flex gap-2 text-blue-800">
+                        <a href="https://{{ $company->website }}" target="_blank" class="text-xs md:text-base hidden md:flex gap-2 text-blue-800 flex-wrap">
                             <i class="fi fi-sr-globe mt-0.5"></i>
                             {{ $company->website }}
+                        </a>
+                        <a href="https://{{ $company->website }}" target="_blank" class="md:hidden text-xs md:text-base flex gap-2 text-blue-800 flex-wrap">
+                            <i class="fi fi-sr-globe mt-0.5"></i>
+                            {{ Str::limit($company->website, 30) }}
                         </a>
                     </div>
                 </div>
@@ -66,7 +70,7 @@ $companyLogo = $company->logo_url;
                     <h1 class="text-lg md:text-2xl flex gap-2 md:gap-3 text-gray-700"> <i class="fi fi-rs-info mt-0.5 text-blue-800"></i> About Company</h1>
                     <span class="text-gray-600 flex gap-2 text-sm md:text-lg"><i class="fi fi-rs-marker mt-0.5"></i> {{ $company->location }}</span>
                 </main>
-                <span class="text-gray-700 text-sm md:text-lg italic">{{ $company->description }}</span>
+                <span class="text-gray-700 text-sm md:text-lg">{{ $company->description }}</span>
                 <div id="openJobs" class="flex flex-col gap-2 mt-4 scroll-mt-24">
                     <div class="flex gap-2 items-center font-medium">
                         <h1 class="text-lg md:text-2xl text-gray-700 flex gap-3"><i class="fi fi-sr-briefcase text-blue-800"></i> Open Positions</h1>
@@ -137,7 +141,7 @@ $companyLogo = $company->logo_url;
                         @endif
                     </ul>
                     <a
-                        class="flex justify-center items-center gap-3 text-blue-800 w-full text-sm md:text-lg border-2 border-gray-300 rounded-md transition-colors duration-100 py-2 hover:bg-blue-800 hover:text-white "
+                        class="flex justify-center items-center gap-3 text-blue-800 w-full text-base md:text-lg border-2 border-gray-300 rounded-md transition-colors duration-100 py-2 hover:bg-blue-800 hover:text-white "
                         href="{{ route('seeker.companies') }}">
                         Explore All Companies
                     </a>

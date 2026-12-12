@@ -67,7 +67,7 @@ class SeekerProfileController extends Controller
         });
         return redirect()
             ->route('seeker.profile')
-            ->with('status', 'Your profile information has been updated successfully!');
+            ->with('success', 'Your profile information has been updated successfully!');
     }
 
     public function updateProfilePic(Request $request)

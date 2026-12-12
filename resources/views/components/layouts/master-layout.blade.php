@@ -12,9 +12,11 @@ $company = Auth::user()->company;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="success-message" content="{{ session('success') }}">
     <title>CamCareer - {{ ucfirst(Auth::user()->role) }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="icon" type="image/png" href="{{ Vite::asset('resources/images/company_logo.png') }}" alt="">
+    @stack('scripts')
 </head>
 
 <style>

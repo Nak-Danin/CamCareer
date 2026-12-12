@@ -93,6 +93,6 @@ class SeekerCvController extends Controller
             $this->disk()->delete($old->file_path);
         }
 
-        return back()->with('status', 'CV updated.');
+        return back()->with('success', 'CV updated successfully.');
     }
 }

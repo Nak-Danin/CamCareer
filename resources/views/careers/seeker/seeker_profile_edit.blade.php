@@ -35,16 +35,45 @@
                                 title="Basic Information"
                                 description="Primary details visible to recruiters and employers across Cambodia." />
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                <x-shared.input-field variant="outline" label="Firstname" name="first_name"
-                                    :value="$seeker->first_name" icon="fi fi-rr-id-badge" icon-position="right" required />
-                                <x-shared.input-field variant="outline" label="Lastname" name="last_name"
-                                    :value="$seeker->last_name" icon="fi fi-rr-id-badge" icon-position="right" required />
-                            </div>
-                            <x-shared.input-field variant="outline" label="Professional Title" name="title"
-                                :value="$seeker->title" icon="fi fi-rr-badge" icon-position="right" required />
+                                <x-shared.input-field
+                                    placeholder="Enter your first name"
+                                    variant="outline"
+                                    label="Firstname"
+                                    name="first_name"
+                                    :value="$seeker->first_name"
+                                    icon="fi fi-rr-id-badge"
+                                    icon-position="right"
+                                    required />
 
-                            <x-shared.textarea-field label="Professional Bio Summary" name="bio" :value="$seeker->bio"
-                                hint="Highlight key skills, experience level, and domain strengths." :rows="5" :maxlength="500" required />
+                                <x-shared.input-field
+                                    placeholder="Enter your last name"
+                                    variant="outline"
+                                    label="Lastname"
+                                    name="last_name"
+                                    :value="$seeker->last_name"
+                                    icon="fi fi-rr-id-badge"
+                                    icon-position="right"
+                                    required />
+                            </div>
+                            <x-shared.input-field
+                                placeholder="e.g. Junior Web Developer, UI/UX Designer"
+                                variant="outline"
+                                label="Professional Title"
+                                name="title"
+                                :value="$seeker->title"
+                                icon="fi fi-rr-badge"
+                                icon-position="right"
+                                required />
+
+                            <x-shared.textarea-field
+                                placeholder="Introduce yourself, highlight your skills, experience, and career interests..."
+                                label="Professional Bio Summary"
+                                name="bio"
+                                :value="$seeker->bio"
+                                hint="Highlight key skills, experience level, and domain strengths."
+                                :rows="5"
+                                :maxlength="500"
+                                required />
                         </section>
 
                         {{-- Contact & location --}}
@@ -54,14 +83,35 @@
                                 title="Contact & Location Information"
                                 description="How verified employers and headhunters will get in touch with you." />
 
+                            {{-- Contact & location --}}
                             <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                                <x-shared.input-field variant="outline" label="Email Address" name="email" type="email"
-                                    :value="$user->email" icon="fi fi-rr-envelope" required />
-                                <x-shared.input-field variant="outline" label="Phone Number" name="phone" type="tel"
-                                    :value="$seeker->phone" icon="fi fi-rr-phone-call" required />
+                                <x-shared.input-field
+                                    placeholder="Enter your email address"
+                                    variant="outline"
+                                    label="Email Address"
+                                    name="email"
+                                    type="email"
+                                    :value="$user->email"
+                                    icon="fi fi-rr-envelope"
+                                    required />
+
+                                <x-shared.input-field
+                                    placeholder="e.g. +855 12 345 678"
+                                    variant="outline"
+                                    label="Phone Number"
+                                    name="phone"
+                                    type="tel"
+                                    icon="fi fi-rr-phone-call"
+                                    required />
                             </div>
-                            <x-shared.input-field variant="outline" label="Address / Location" name="location"
-                                :value="$seeker->location" icon="fi fi-rr-marker" required />
+                            <x-shared.input-field
+                                placeholder="e.g. Phnom Penh, Cambodia"
+                                variant="outline"
+                                label="Address / Location"
+                                name="location"
+                                :value="$seeker->location"
+                                icon="fi fi-rr-marker"
+                                required />
 
                         </section>
 

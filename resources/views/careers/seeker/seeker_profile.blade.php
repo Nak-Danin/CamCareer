@@ -9,7 +9,9 @@ $profile_pic = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('
             <!-- Button Link -->
             <div class="flex justify-end gap-3 font-medium">
                 <button class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center border-2 bg-white border-gray-200"><i class="fi fi-rr-share"></i><span class="mb-1">Share Profile</span></button>
-                <a href="{{ route('cv.download', ['seeker' => $seeker]) }}" class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center border-2 bg-white border-gray-200 text-blue-800"><i class="fi fi-br-download"></i><span class="mb-1">Dowbload CV</span></a>
+                @if ($seeker->cv()->exists())
+                <a href="{{ route('cv.download', ['seeker' => $seeker]) }}" class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center border-2 bg-white border-gray-200 text-blue-800"><i class="fi fi-br-download"></i><span class="mb-1">Download CV</span></a>
+                @endif
                 <a href="{{ route('seeker.profile.edit') }}" class="cursor-pointer rounded-md px-3 py-2 flex gap-2 items-center border-2 border-gray-200 bg-blue-800 text-white"><i class="fi fi-sr-pencil"></i><span class="mb-1">Edit Profile</span></a>
             </div>
         </section>
@@ -29,12 +31,22 @@ $profile_pic = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('
                     <h1 class="text-2xl font-semibold mt-15">
                         {{ $seeker_name }}
                     </h1>
-                    <h1 class="text-sm font-medium text-blue-900">
+                    @if ($seeker->title)
+                    <h1 class="text-xl text-blue-900 font-medium">
                         {{ $seeker->title }}
                     </h1>
+                    @else
+                    <span class="text-blue-900 italic">
+                        You haven't added your professional title yet.
+                    </span>
+                    @endif
                     <div class="flex text-sm gap-2 items-center italic text-gray-600">
                         <i class="fi fi-rs-marker text-blue-800 mt-1"></i>
+                        @if ($seeker->location == null)
+                        <span>You haven't added your location yet.</span>
+                        @else
                         <span>{{ $seeker->location }}, Cambodia</span>
+                        @endif
                         &bull;
                         <span>Joined {{ $seeker->created_at->diffForHumans() }}</span>
                     </div>
@@ -46,7 +58,11 @@ $profile_pic = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('
                         <div class="flex gap-2 justify-between">
                             <div class="px-2 flex gap-2 items-center bg-violet-100/50 rounded-md text-sm w-fit">
                                 <i class="fi fi-rr-phone-call mt-1 text-blue-800"></i>
+                                @if ($seeker->phone)
                                 <span>{{ $seeker->phone }}</span>
+                                @else
+                                <span>Not Provided</span>
+                                @endif
                             </div>
                             <div class="px-2 flex gap-2 items-center bg-violet-100/50 rounded-md text-sm w-fit">
                                 <i class="fi fi-tr-file-edit mt-1 text-blue-800"></i>
@@ -67,12 +83,22 @@ $profile_pic = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('
                         {{ $seeker_name }}
                     </h1>
                     <section class="flex flex-col gap-1">
+                        @if ($seeker->title)
                         <h1 class="text-xl text-blue-900 font-medium">
                             {{ $seeker->title }}
                         </h1>
+                        @else
+                        <span class="text-blue-900 italic">
+                            You haven't added your professional title yet.
+                        </span>
+                        @endif
                         <div class="flex text-md gap-2 items-center italic text-gray-600">
                             <i class="fi fi-rs-marker text-blue-800 mt-1"></i>
+                            @if ($seeker->location == null)
+                            <span>You haven't added your location yet.</span>
+                            @else
                             <span>{{ $seeker->location }}, Cambodia</span>
+                            @endif
                             &bull;
                             <span>Joined {{ $seeker->created_at->diffForHumans() }}</span>
                         </div>
@@ -87,7 +113,11 @@ $profile_pic = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('
                     </div>
                     <div class="px-2 py-1 flex gap-2 items-center bg-violet-100/50 rounded-md">
                         <i class="fi fi-rr-phone-call mt-1 text-blue-800"></i>
+                        @if ($seeker->phone)
                         <span>{{ $seeker->phone }}</span>
+                        @else
+                        <span>Not Provided</span>
+                        @endif
                     </div>
                     <div class="px-2 py-1 flex gap-2 items-center bg-violet-100/50 rounded-md">
                         <i class="fi fi-tr-file-edit mt-1 text-blue-800"></i>
@@ -105,7 +135,11 @@ $profile_pic = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('
                             <h1>Professional Summary</h1>
                         </div>
                     </div>
+                    @if ($seeker->bio)
                     <span class="text-lg text-gray-800 text-justify text-pretty hyphens-auto">{{ $seeker->bio }}</span>
+                    @else
+                    <span class="text-lg text-gray-800 text-justify text-pretty hyphens-auto">You haven't added a bio yet. Add one to tell employers more about yourself.</span>
+                    @endif
                 </section>
                 <section class="p-5 rounded-xl bg-white border-2 border-gray-200">
                     <x-seeker.applications_pipeline :seeker='$seeker' :applications="$applications" />
@@ -119,6 +153,7 @@ $profile_pic = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('
                             Matched Jobs Openings
                         </div>
                     </header>
+                    @if($seeker->title)
                     @if ($matchedJobs->count() > 0)
                     <ul class="flex flex-col gap-2">
                         @foreach ($matchedJobs as $job)
@@ -132,6 +167,11 @@ $profile_pic = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('
                     <p class="text-lg text-gray-600 text-justify hyphens-auto">
                         We couldn't find any jobs matching your current profile.
                         Please check back later for new opportunities
+                    </p>
+                    @endif
+                    @else
+                    <p class="text-lg text-gray-600 text-justify hyphens-auto">
+                        Enter your desired job title to discover job opportunities that match your career interests.
                     </p>
                     @endif
                 </section>

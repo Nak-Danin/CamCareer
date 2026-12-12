@@ -18,6 +18,6 @@ class ApplicationController extends Controller
             'status' => "applied"
         ];
         $application::create($newApplication);
-        return redirect()->route("seeker.home")->with('success', 'Applied to Job successfully');
+        return back()->with('success', 'Applied to Job successfully');
     }
 }

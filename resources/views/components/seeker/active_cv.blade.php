@@ -8,10 +8,6 @@
         <span>Active CV &amp; Resume</span>
     </header>
 
-    @if (session('status'))
-    <p class="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{{ session('status') }}</p>
-    @endif
-
     @error('cv')
     <p class="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{{ $message }}</p>
     @enderror

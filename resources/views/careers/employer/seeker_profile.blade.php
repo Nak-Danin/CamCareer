@@ -97,10 +97,7 @@ $profile_pic = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('
                 </main>
             </section>
         </section>
-        <section class="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-5">
-            <main class="flex flex-col gap-10">
-                <x-seeker.active_cv :seeker="$seeker" class="rounded-md" />
-            </main>
+        <section class="grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-5">
             <main class="flex flex-col gap-10 h-full">
                 <section class="h-full p-5 flex flex-col gap-5 rounded-md bg-white border-2 border-gray-200">
                     <div class="flex w-full justify-between">
@@ -111,6 +108,9 @@ $profile_pic = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('
                     </div>
                     <span class="text-lg text-gray-800">{{ $seeker->bio }}</span>
                 </section>
+            </main>
+            <main class="flex flex-col gap-10">
+                <x-seeker.active_cv :seeker="$seeker" class="rounded-md" />
             </main>
         </section>
     </main>

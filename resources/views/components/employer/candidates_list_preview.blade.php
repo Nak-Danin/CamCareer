@@ -11,7 +11,7 @@
     @php $candidate = $application->seeker @endphp
     <section class="ui-card flex flex-col gap-5">
         <div class="flex gap-2">
-            <img class="w-12.5 h-12.5 rounded-xl border border-gray-200" src="{{ $candidate->profile ? Storage::url($candidate->profile) : Vite::asset('resources/images/image.png') }}" alt="Profile">
+            <img class="w-12.5 h-12.5 rounded-xl border border-gray-200 object-cover object-center" src="{{ $candidate->profile ? Storage::url($candidate->profile) : Vite::asset('resources/images/image.png') }}" alt="Profile">
             <section class="flex flex-col gap-1 font-medium">
                 <span>{{ $candidate->first_name }} {{ $candidate->last_name }}</span>
                 <a class="text-sm text-blue-700" href="{{ route('seekers.show', ['seeker' => $candidate]) }}">View Profile</a>

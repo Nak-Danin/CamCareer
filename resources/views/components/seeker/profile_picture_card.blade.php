@@ -47,7 +47,7 @@ $photo = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('resour
         </div>
 
         @error('profile')
-        <p class="w-full rounded-md bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{{ $message }}</p>
+        <p class="w-full rounded-md bg-red-50 px-3 py-2 text-xs font-medium text-red-700">You haven't upload new photo yet</p>
         @enderror
 
         <p class="w-full rounded-lg bg-slate-50 px-3 py-2.5  text-sm leading-relaxed text-slate-500">
@@ -65,19 +65,6 @@ $photo = $seeker->profile ? Storage::url($seeker->profile) : Vite::asset('resour
             </button>
         </div>
     </div>
-    @if (session('success'))
-    <script>
-        Swal.fire({
-            toast: true,
-            position: 'top-end',
-            icon: 'success',
-            title: @json(session('success')),
-            showConfirmButton: false,
-            timer: 3000,
-            timerProgressBar: true,
-        });
-    </script>
-    @endif
 </x-shared.card>
 <script>
     // Instant preview of the chosen photo before saving

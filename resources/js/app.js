@@ -3,12 +3,15 @@ import "./bootstrap";
 import Chart from "chart.js/auto";
 import Swal from "sweetalert2";
 
+window.Swal = Swal;
 window.Chart = Chart;
 
 // Import and start Alpine.js
 import Alpine from "alpinejs";
 window.Alpine = Alpine;
 Alpine.start();
+
+//SweetAlert
 
 const removePhotoForm = document.getElementById("removePhotoForm");
 if (removePhotoForm) {
@@ -30,5 +33,29 @@ if (removePhotoForm) {
                 this.submit();
             }
         });
+    });
+}
+
+// Success Notification
+const successMessage = document.querySelector(
+    'meta[name="success-message"]',
+)?.content;
+
+if (successMessage) {
+    Swal.fire({
+        toast: true,
+        position: "bottom-end",
+        icon: "success",
+        title: successMessage,
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+        background: "#15803d", // Tailwind blue-800
+        color: "#ffffff",
+        iconColor: "#ffffff",
+        customClass: {
+            popup: "rounded-xl shadow-lg",
+            timerProgressBar: "bg-blue-300",
+        },
     });
 }

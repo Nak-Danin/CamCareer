@@ -10,7 +10,7 @@
                 </a>
                 <section class="flex justify-between items-baseline md:bg-white p-3 md:p-5 md:border-2 md:border-gray-300 md:rounded-md">
                     <x-shared.job_heading :career="$career" />
-                    <div class="flex gap-3">
+                    <div class="hidden md:flex gap-3">
                         @if (!$isAlreadyApplied)
                         <form class="hidden md:block" action="{{ route('application.store', ['career' => $career]) }}" method="POST">
                             @csrf @method("PATCH")
@@ -91,14 +91,19 @@
                     <span class="text-black">{{ $career->company->company_name }}</span>
                 </li>
             </ul>
-            <div class="w-full relative md:rounded md:border-2 border-gray-300">
-                <img class="w-full h-[200px] object-cover border-b-2 border-gray-300" src="{{ Vite::asset('resources/images/company-bg.jpg') }}" alt="Company-bg">
+            <div class="w-full md:rounded md:border-2 flex flex-col border-gray-300">
+                <img class="w-full h-50 object-cover border-b-2 border-gray-300" src="{{ Vite::asset('resources/images/company-bg.jpg') }}" alt="Company-bg">
                 @php
                 $company_logo = $career->company->company_logo;
                 @endphp
-                <img class="absolute top-1/2 -translate-y-4/5 md:top-1/3 md:translate-y-0 left-10 w-15 h-15 bg-gray-300 border-2 border-gray-300 rounded" src="{{$company_logo? $company_logo : Vite::asset('resources/images/image.png') }}" />
                 <div class="flex flex-col gap-4 bg-white p-6">
-                    <h1 class="text-heading text-2xl mt-6">{{ $career->company->company_name }}</h1>
+                    <div class="flex gap-3 items-end">
+                        <img class="w-15 h-15 bg-gray-300 border-2 border-gray-300 rounded" src="{{$company_logo? $company_logo : Vite::asset('resources/images/image.png') }}" />
+                        <div class="flex flex-col">
+                            <span class="text-blue-900 font-medium">{{ $career->company->industry }}</span>
+                            <h1 class="text-heading text-2xl">{{ $career->company->company_name }}</h1>
+                        </div>
+                    </div>
                     <span>{{ $career->company->description }}</span>
                     <a class="text-blue-800 font-medium" href="{{ route('seeker.company.show', ['company' => $career->company]) }}">View Company Profile <i class="fi fi-rr-share-square"></i></a>
                 </div>
