@@ -24,21 +24,21 @@ $logo = $company->logo_url;
         </div>
         <div class="z-12 absolute bottom-3 left-3">
             <div class="flex gap-2 items-center">
-                <img class="w-[60px] h-[60px] rounded-xl border-4 border-gray-300" src="{{ $logo ?? Vite::asset('resources/images/image.png') }}" alt="Company_logo">
+                <img class="w-15 h-15 rounded-xl border-2 border-gray-200" src="{{ $logo ? Storage::url($logo) : Vite::asset('resources/images/image.png') }}" alt="Company_logo">
                 <div class="flex flex-col">
                     <h1 class="font-semibold text-xl md:text-2xl text-white text-shadow-md text-shadow-gray-500">{{ $company_name }}</h1>
-                    <a class="font-medium text-sm text-gray-200" target="_blank" href="{{ $company_website }}">View Company Website <i class="fi fi-rr-share-square"></i></a>
+                    <a class="font-medium text-sm text-blue-100 text-shadow-md text-shadow-black" target="_blank" href="{{ $company_website }}">View Company Website <i class="fi fi-rr-share-square"></i></a>
                 </div>
             </div>
         </div>
     </section>
     <section class="h-1/2 w-full p-3 md:p-5 flex flex-col gap-5">
-        <p class="text-gray-600 text-lg line-clamp-2 font-serif">
+        <p class="text-gray-600 text-lg line-clamp-2">
             {{ $company_description }}
         </p>
         <div class="flex gap-3 items-center">
-            <span class="px-2 py-1 bg-[#e9e9f7] text-mde md:text-lg text-gray-600 font-medium rounded">{{ $industry }}</span>
-            <span class="px-2 py-1 bg-[#e9e9f7] text-mde md:text-lg text-gray-600 font-medium rounded">{{ $location }}</span>
+            <span class="px-2 py-1 bg-[#e9e9f7] text-mde md:text-lg text-blue-800 font-medium rounded">{{ $industry }}</span>
+            <span class="px-2 py-1 bg-[#e9e9f7] text-mde md:text-lg text-blue-800 font-medium rounded">{{ $location }}</span>
         </div>
         <div class="grid grid-cols-[4fr_1fr] gap-3 w-full">
             <a class="bg-blue-800 text-lg font-semibold text-center py-2 rounded-md text-white" href="{{ route('seeker.company.show', ['company' => $company]) }}#openJobs">Browse {{ $company_careers_count }} Jobs</a>

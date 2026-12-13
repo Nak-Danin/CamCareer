@@ -18,19 +18,19 @@ class CareerPolicy
     }
 
     /**
-     * Determine whether the user can view the model.
-     */
-    public function view(User $user, Career $career): bool
-    {
-        return $career->company->user->is($user);
-    }
-
-    /**
      * Determine whether the user can create models.
      */
     public function create(User $user): bool
     {
         return $user->role === 'employer';
+    }
+
+    /**
+     * Determine whether the user can view the model.
+     */
+    public function view(User $user, Career $career): bool
+    {
+        return $career->company->user->is($user);
     }
 
     /**

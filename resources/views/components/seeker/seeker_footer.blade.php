@@ -6,20 +6,20 @@
         </div>
         <div class="flex flex-col gap-3 md:gap-4">
             <h1 class="text-heading text-2xl">Explore</h1>
-            <a class="text-description text-[16px]" href="#">Browse Jobs</a>
-            <a class="text-description text-[16px]" href="#">My Profile</a>
-            <a class="text-description text-[16px]" href="#">Career Advice</a>
+            <a class="text-description text-[16px]" href="{{ route('seeker.filterJobs') }}">Browse Jobs</a>
+            <a class="text-description text-[16px]" href="{{ route('seeker.profile') }}">My Profile</a>
+            <a class="text-description text-[16px]" href="{{ route('seeker.companies') }}">Top Companies</a>
         </div>
         <div class="flex flex-col gap-3 md:gap-4">
             <h1 class="text-heading text-2xl">Company</h1>
-            <a class="text-description text-[16px]" href="#">About Us</a>
-            <a class="text-description text-[16px]" href="#">Contact Us</a>
-            <a class="text-description text-[16px]" href="#">Terms of Service</a>
+            <a class="text-description text-[16px]" href="{{ route('about') }}">About Us</a>
+            <a class="text-description text-[16px]" href="{{ route('contact') }}">Contact Us</a>
+            <a class="text-description text-[16px]" href="{{ route('terms') }}">Terms of Service</a>
         </div>
         <div class="flex flex-col gap-3 md:gap-4">
             <h1 class="text-heading text-2xl">Follow us</h1>
-            <span class="text-description text-[16px]">Customer Service: +855-81505193</span>
-            <span class="text-description text-[16px]">Working Hours: Mon-Sat (8:30-18:00)</span>
+            <span class="text-description text-[16px]">Customer Service: ( +855 ) 81 505 193</span>
+            <span class="text-description text-[16px]">Working Hours: Monday ~ Friday, 8:00 AM to 05:00 PM</span>
             <span class="text-description text-[16px]">7th Floor, Olympia City, Sensok District, Phnom Penh, Cambodia</span>
         </div>
     </section>

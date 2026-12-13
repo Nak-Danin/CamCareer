@@ -5,7 +5,6 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CareerController;
 use App\Http\Controllers\EmployerCareerController;
 use App\Http\Controllers\EmployerDashboardController;
-use App\Http\Controllers\EmployerSeeker;
 use App\Http\Controllers\EmployerSeekerController;
 use App\Http\Controllers\FindJobController;
 use App\Http\Controllers\InterviewController;
@@ -13,9 +12,21 @@ use App\Http\Controllers\SeekerCompanyController;
 use App\Http\Controllers\SeekerCvController;
 use App\Http\Controllers\SeekerProfileController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\SharedController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
+/*
+|--------------------------------------------------------------------------
+| Footer Link
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth')->controller(SharedController::class)->group(function () {
+    Route::get('/about', 'about')->name('about');
+    Route::get('/contact', 'contact')->name('contact');
+    Route::get('/terms_of_service', 'terms')->name('terms');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -23,23 +34,25 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-// Registration
-Route::get('/register', [AuthController::class, 'create'])
-    ->name('register');
+Route::controller(AuthController::class)->group(function () {
+    // Registration
+    Route::get('/register', 'create')
+        ->name('register');
 
-Route::post('/register', [AuthController::class, 'store'])
-    ->name('auth.store');
+    Route::post('/register', 'store')
+        ->name('auth.store');
 
-// Login
-Route::get('/login', [AuthController::class, 'login'])
-    ->name('login');
+    // Login
+    Route::get('/login', 'login')
+        ->name('login');
 
-Route::post('/login', [AuthController::class, 'authenticate'])
-    ->name('auth.authenticate');
+    Route::post('/login', 'authenticate')
+        ->name('auth.authenticate');
 
-// Logout
-Route::post('/logout', [AuthController::class, 'logout'])
-    ->name('logout');
+    // Logout
+    Route::post('/logout', 'logout')
+        ->name('logout');
+});
 
 
 /*
