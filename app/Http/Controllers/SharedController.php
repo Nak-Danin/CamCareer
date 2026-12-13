@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ContactMessageReceived;
+use App\Models\ContactMessage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 
 class SharedController extends Controller
 {
@@ -18,16 +21,37 @@ class SharedController extends Controller
         return view('careers.admin.contact');
     }
 
-    public function submitContact(Request $request): RedirectResponse
+    public function submitMessage(Request $request): RedirectResponse
     {
+        $user = $request->user();
+
         $validated = $request->validate([
             'name'    => ['required', 'string', 'max:100'],
-            'email'   => ['required', 'email', 'max:150'],
+            'email'   => [Rule::requiredIf(! $user), 'nullable', 'email', 'max:150'],
             'subject' => ['required', 'string', 'max:150'],
             'message' => ['required', 'string', 'max:3000'],
         ]);
 
-        // TODO: Mail::to('info@camcareer.com')->send(new ContactMessage($validated));
+        // Logged-in users always use their account email
+        if ($user) {
+            $validated['email'] = $user->email;
+        }
+
+        $sender = match ($user?->role) {
+            'seeker'   => $user->seeker,
+            'employer' => $user->company,
+            default    => null, // guest, admin, or missing profile
+        };
+
+        $contact = $sender
+            ? $sender->contactMessages()->create($validated)
+            : ContactMessage::create($validated);
+
+        try {
+            Mail::to(config('mail.contact_to'))->send(new ContactMessageReceived($contact));
+        } catch (\Throwable $e) {
+            report($e); // saved in DB already, so the user still sees success
+        }
 
         return back()->with('status', 'Thanks for your message. We will reply by email soon.');
     }

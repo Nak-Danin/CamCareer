@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth')->controller(SharedController::class)->group(function () {
     Route::get('/about', 'about')->name('about');
     Route::get('/contact', 'contact')->name('contact');
+    Route::post('/contact', 'submitMessage')->name('submitMessage');
     Route::get('/terms_of_service', 'terms')->name('terms');
 });
 

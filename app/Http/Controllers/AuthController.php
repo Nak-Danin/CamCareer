@@ -83,6 +83,6 @@ class AuthController extends Controller
         if ($user->role === 'employer') {
             return redirect()->route('employer.dashboard');
         }
-        return redirect()->route('welcome');
+        return redirect()->route('seeker.home');
     }
 }

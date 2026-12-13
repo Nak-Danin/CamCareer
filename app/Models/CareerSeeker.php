@@ -26,4 +26,8 @@ class CareerSeeker extends Model
     {
         return $this->hasOne(CareerSeekerCv::class, 'seeker_id', 'seeker_id');
     }
+    public function contactMessages()
+    {
+        return $this->morphMany(ContactMessage::class, 'sender');
+    }
 }

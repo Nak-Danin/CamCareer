@@ -2,7 +2,7 @@
     <x-shared.page-header pageTitle="About Us" description="Discover the story behind CamCareer, our mission and vision." />
     <section class="bg-white font-['Inter',sans-serif]">
         <div class="mx-auto max-w-3xl px-6 py-8 md:py-16 sm:py-24">
-            <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl">
+            <h1 class="text-3xl md:text-3xl font-bold tracking-tight text-gray-900 sm:text-5xl">
                 We help Cambodians find work that fits.
             </h1>
             <p class="mt-3 md:text-lg leading-8 text-gray-600">

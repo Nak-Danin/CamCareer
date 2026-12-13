@@ -28,6 +28,10 @@ class Company extends Model
     {
         return $this->HasManyThrough(Application::class, Career::class, 'company_id', 'career_id', 'company_id', 'career_id');
     }
+    public function contactMessages()
+    {
+        return $this->morphMany(ContactMessage::class, 'sender');
+    }
     public function scopeTopCompanies(Builder $query): Builder
     {
         return $query->withCount('careers')->orderByDesc('careers_count')->limit(5);
