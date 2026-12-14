@@ -53,7 +53,7 @@ class SharedController extends Controller
             report($e); // saved in DB already, so the user still sees success
         }
 
-        return back()->with('status', 'Thanks for your message. We will reply by email soon.');
+        return back()->with('success', 'Thanks for your message. We will reply by email soon.');
     }
 
     public function terms()
