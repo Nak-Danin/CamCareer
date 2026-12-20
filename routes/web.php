@@ -10,6 +10,7 @@ use App\Http\Controllers\FindJobController;
 use App\Http\Controllers\InterviewController;
 use App\Http\Controllers\SeekerCompanyController;
 use App\Http\Controllers\SeekerCvController;
+use App\Http\Controllers\SeekerNotificationController;
 use App\Http\Controllers\SeekerProfileController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\SharedController;
@@ -88,6 +89,8 @@ Route::middleware(['auth', 'no.employers'])->group(function () {
     Route::patch('/profile/updateProfilePic', [SeekerProfileController::class, 'updateProfilePic'])->name('seeker.updateProfilePic');
     //RemoveProfilePic
     Route::patch('/profile/removeProfilePic', [SeekerProfileController::class, 'removeProfilePic'])->name('seeker.profile.removeProfilePic');
+    //Get notification
+    Route::get('/seeker/notifications', [SeekerNotificationController::class, 'index'])->name('seeker.notifications');
 });
 
 

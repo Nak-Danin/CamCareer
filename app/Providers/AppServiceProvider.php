@@ -7,6 +7,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use App\Models\CareerSeeker;
 use App\Models\Company;
+use App\Models\User;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useTailwind();
         Relation::enforceMorphMap([
+            'user' => User::class,
             'seeker' => CareerSeeker::class,
             'company' => Company::class,
         ]);

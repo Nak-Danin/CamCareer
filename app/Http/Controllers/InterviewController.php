@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Application;
 use App\Models\Career;
 use App\Models\Interview;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -62,7 +63,7 @@ class InterviewController extends Controller
         return view("careers.employer.create_interview", compact('application'));
     }
 
-    public function store(Request $request, Application $application)
+    public function store(Request $request, Application $application, NotificationService $notificationService)
     {
         $validates = $request->validate([
             'interview_date' => ['date', 'required', 'after_or_equal:today'],
@@ -77,6 +78,7 @@ class InterviewController extends Controller
         $validates['status'] = 'scheduled';
         Interview::create($validates);
         $application->update(['status' => 'interview']);
+        $notificationService->notifyApplicationStatus($application, 'interview');
         return redirect()->route('employer.interviews')->with('success', 'schedule created successfully');
     }
 

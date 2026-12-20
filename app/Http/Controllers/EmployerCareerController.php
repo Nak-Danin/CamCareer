@@ -8,6 +8,7 @@ use App\Models\Interview;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\NotificationService;
 
 class EmployerCareerController extends Controller
 {
@@ -324,7 +325,7 @@ class EmployerCareerController extends Controller
         $applications = $career->applications;
         return view('careers.employer.candidates', compact('career', 'applications'));
     }
-    public function updateApplicationStatus(Application $application, string $status)
+    public function updateApplicationStatus(Application $application, string $status, NotificationService $notificationService)
     {
         $career = $application->career;
         if ($career->status === "unavailable") {
@@ -335,17 +336,20 @@ class EmployerCareerController extends Controller
             $career->update(['status' => 'unavailable']);
         }
         $application->update(['status' => $status]);
+        $notificationService->notifyApplicationStatus($application, $status);
         return redirect()->back()->with('success', 'update status successfully');
     }
-    public function rejectApplication(Application $application)
+    public function rejectApplication(Application $application, NotificationService $notificationService)
     {
         $application->update(['status' => 'rejected']);
+        $notificationService->notifyApplicationStatus($application, 'rejected');
         return redirect()->back()->with('success', 'reject applicaiton successfully');
     }
-    public function revokeOffer(Application $application)
+    public function revokeOffer(Application $application, NotificationService $notificationService)
     {
         $application->update(['status' => 'interview']);
         $application->career->update(['status' => 'available']);
+        $notificationService->notifyApplicationStatus($application, 'interview', 'offer_revoked');
         return redirect()->back()->with('success', 'Revoke Offer for succeeded candidate');
     }
 }
