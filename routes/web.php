@@ -91,6 +91,7 @@ Route::middleware(['auth', 'no.employers'])->group(function () {
     Route::patch('/profile/removeProfilePic', [SeekerProfileController::class, 'removeProfilePic'])->name('seeker.profile.removeProfilePic');
     //Get notification
     Route::get('/seeker/notifications', [SeekerNotificationController::class, 'index'])->name('seeker.notifications');
+    Route::get('/seeker/notifications/{notification}', [SeekerNotificationController::class, 'show'])->name('seeker.notifications.show');
 });
 
 
