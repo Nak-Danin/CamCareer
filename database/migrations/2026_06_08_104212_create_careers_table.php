@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('careers', function (Blueprint $table) {
             $table->smallIncrements('career_id');
-            $table->foreignId('company_id')->constrained(table: 'companies', column: 'company_id')->onDelete('cascade');
+            $table->unsignedSmallInteger('company_id');
+            $table->foreign('company_id')->references('company_id')->on('companies')->cascadeOnDelete();
             $table->string('title', 150);
             $table->string('slug')->unique();
             $table->string('salary_range')->default('Negotiable');

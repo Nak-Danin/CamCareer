@@ -13,8 +13,10 @@ return new class extends Migration
     {
         Schema::create('applications', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('career_id')->constrained(table: 'careers', column: 'career_id')->onDelete('cascade');
-            $table->foreignId('seeker_id')->constrained(table: 'career_seekers', column: 'seeker_id')->onDelete('cascade');
+            $table->unsignedSmallInteger('career_id');
+            $table->foreign('career_id')->references('career_id')->on('careers')->cascadeOnDelete();
+            $table->unsignedSmallInteger('seeker_id');
+            $table->foreign('seeker_id')->references('seeker_id')->on('career_seekers')->cascadeOnDelete();
             $table->enum('status', ['applied', 'shortlisted', 'interview', 'offered', 'rejected'])->default('applied');
             $table->timestamps();
             $table->unique(['career_id', 'seeker_id']);

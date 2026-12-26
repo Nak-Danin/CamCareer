@@ -12,7 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('careers', function (Blueprint $table) {
-            $table->foreignId('category_id')->nullable()->constrained(table: 'categories', column: 'category_id')->onDelete('cascade');
+            $table->unsignedSmallInteger('category_id')->nullable();
+
+            $table->foreign('category_id')
+                ->references('category_id')
+                ->on('categories')
+                ->nullOnDelete();
         });
     }
 
@@ -22,7 +27,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('careers', function (Blueprint $table) {
-            //
+            $table->dropForeign(['category_id']);
+            $table->dropColumn('category_id');
         });
     }
 };

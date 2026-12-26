@@ -13,10 +13,8 @@ return new class extends Migration
     {
         Schema::create('career_seeker_cvs', function (Blueprint $table) {
             $table->id('cv_id');
-            $table->foreignId('seeker_id')
-                ->unique()
-                ->constrained('career_seekers', 'seeker_id')
-                ->cascadeOnDelete();
+            $table->unsignedSmallInteger('seeker_id')->unique();
+            $table->foreign('seeker_id')->references('seeker_id')->on('career_seekers')->cascadeOnDelete();
             $table->string('original_name');
             $table->string('file_path');
             $table->unsignedBigInteger('file_size')->nullable();

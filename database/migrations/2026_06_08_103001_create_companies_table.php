@@ -11,9 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('companies')) {
+            return;
+        }
+
         Schema::create('companies', function (Blueprint $table) {
             $table->smallIncrements('company_id');
-            $table->foreignId('user_id')->constrained(table: 'users', column: 'user_id')->onDelete('cascade');
+            $table->unsignedSmallInteger('user_id')->unique();
+            $table->foreign('user_id')->references('user_id')->on('users')->cascadeOnDelete();
             $table->string('company_name');
             $table->string('industry')->nullable();
             $table->string('website')->nullable();
