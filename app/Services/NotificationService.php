@@ -3,7 +3,11 @@
 namespace App\Services;
 
 use App\Models\Application;
+use App\Models\Interview;
 use App\Notifications\ApplicationStatusUpdated;
+use App\Notifications\InterviewStatusUpdated;
+use App\Notifications\NewApplicationReceived;
+use App\Notifications\OfferResponsed;
 
 class NotificationService
 {
@@ -22,5 +26,28 @@ class NotificationService
                 $event
             )
         );
+    }
+
+    public function notifyInterviewStatus(
+        Interview $interview,
+        string $newStatus,
+    ): void {
+        $user = $interview->application->seeker->user;
+        $user->notify(
+            new InterviewStatusUpdated(
+                $interview,
+                $newStatus
+            )
+        );
+    }
+
+    public function notifyNewApplicationReceived(Application $application): void
+    {
+        $application->career->company->user->notify(new NewApplicationReceived($application));
+    }
+
+    public function notifyOfferResponsed(Application $application, string $status): void
+    {
+        $application->career->company->user->notify(new OfferResponsed($application, $status));
     }
 }

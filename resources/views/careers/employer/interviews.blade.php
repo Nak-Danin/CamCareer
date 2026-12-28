@@ -37,7 +37,7 @@
     <main class="flex flex-col gap-8 pb-8">
         @foreach ($careers as $career)
         @php
-            $interview_count = $career->applications->count();
+            $interview_count = $career->applications->sum(fn($application) => $application->interviews->count());
         @endphp
         @if($interview_count > 0)
         <section class="flex flex-col gap-2">
@@ -47,7 +47,9 @@
             </div>
             <div class="grid grid-cols-3 gap-10">
                 @foreach ($career->applications as $application)
-                <x-employer.interview_card :application='$application' />
+                    @foreach ($application->interviews as $interview)
+                <x-employer.interview_card :interview='$interview' />
+                    @endforeach
                 @endforeach
             </div>
         </section>

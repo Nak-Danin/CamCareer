@@ -1,18 +1,18 @@
 @props([
-'application'
+'interview'
 ])
 
 @php
 use Carbon\Carbon;
-$interview = $application->interview;
-$interview_date = Carbon::parse($application->interview->interview_date)->format('jS F, Y');
-$interview_time = $application->interview->interview_time;
-$time_format = Carbon::parse($application->interview->interview_time)->format('A');
-$interview_location = $application->interview->location;
+$application = $interview->application;
+$interview_date = Carbon::parse($interview->interview_date)->format('jS F, Y');
+$interview_time = $interview->interview_time;
+$time_format = Carbon::parse($interview->interview_time)->format('A');
+$interview_location = $interview->location;
 @endphp
 
 <section class="ui-card flex flex-col gap-5 py-5 relative">
-    @if ($application->interview->status === 'rescheduled')
+    @if ($interview->status === 'rescheduled')
     <span class="absolute right-0 top-5 bg-amber-400 text-amber-800 font-medium h-fit px-3 py-1 rounded-l-xl [clip-path:polygon(10%_0,_100%_0%,_100%_100%,_10%_100%,_0%_50%)]">Rescheduled</span>
     @endif
     <section class="flex justify-between">
@@ -62,14 +62,14 @@ $interview_location = $application->interview->location;
         </div>
         @if(!in_array($interview->status, ['completed', 'cancelled']))
         <div class="flex justify-between mt-3">
-            <form action="{{ route('employer.interview.cancel', ['interview'=>$application->interview]) }}" method="post">
+            <form action="{{ route('employer.interview.cancel', ['interview'=>$interview]) }}" method="post">
                 @csrf @method('PATCH')
                 <button type="submit" class="btn-danger flex items-center gap-2 px-2 py-1 font-normal border-2 border-gray-300">
                     <i class="fi fi-sr-trash"></i>
                     Cancel
                 </button>
             </form>
-            <form action="{{ route('employer.interview.complete', ['interview'=>$application->interview]) }}" method="post">
+            <form action="{{ route('employer.interview.complete', ['interview'=>$interview]) }}" method="post">
                 @csrf @method('PATCH')
                 <button type="submit" class="btn-success py-1 flex gap-1 px-2 items-center p-4 font-normal border-2 border-gray-300 w-full"><i class="fi fi-bs-octagon-check"></i>Complete</button>
             </form>

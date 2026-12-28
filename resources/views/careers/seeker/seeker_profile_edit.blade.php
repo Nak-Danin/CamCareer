@@ -86,6 +86,7 @@
                             {{-- Contact & location --}}
                             <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                 <x-shared.input-field
+                                    readonly
                                     placeholder="Enter your email address"
                                     variant="outline"
                                     label="Email Address"
@@ -100,6 +101,7 @@
                                     variant="outline"
                                     label="Phone Number"
                                     name="phone"
+                                    :value="$seeker->phone"
                                     type="tel"
                                     icon="fi fi-rr-phone-call"
                                     required />

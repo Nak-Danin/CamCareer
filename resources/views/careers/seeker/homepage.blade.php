@@ -93,7 +93,7 @@
         <div class="bg-gray-800 px-5 py-10 rounded md:p-0 md:rounded-none md:bg-blue-900 md:h-75 w-full flex flex-col gap-4 justify-center items-center">
             <h1 class="text-heading text-white text-2xl md:text-4xl text-center md:text-start">Land your next role faster</h1>
             <span class="md:w-1/2 text-gray-300 text-[16px] md:text-lg text-center">Upload your CV to be seen by HR and increase your chance of getting hired.</span>
-            <a class="flex gap-2 text-blue-900 md:text-blue-800 px-6 py-2 bg-blue-100 md:bg-white w-fit font-medium rounded hover:bg-blue-800 hover:text-white border-2 border-blue-800 hover:border-gray-200 transition-all" href="#"><i class="fi fi-rr-upload"></i>Upload Resume</a>
+            <a href="{{ route('seeker.profile') }}" class="flex gap-2 text-blue-900 md:text-blue-800 px-6 py-2 bg-blue-100 md:bg-white w-fit font-medium rounded hover:bg-blue-800 hover:text-white border-2 border-blue-800 hover:border-gray-200 transition-all" href="#"><i class="fi fi-rr-upload"></i>Upload Resume</a>
         </div>
     </section>
     @endif

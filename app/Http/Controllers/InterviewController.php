@@ -8,6 +8,7 @@ use App\Models\Interview;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class InterviewController extends Controller
 {
@@ -28,33 +29,42 @@ class InterviewController extends Controller
         $careers = Career::where('company_id', $company->company_id)
             ->whereHas('applications', function ($query) use ($interviewStatusCallback) {
                 $query->where('status', 'interview')
-                    ->whereHas('interview', $interviewStatusCallback);
+                    ->whereHas('interviews', $interviewStatusCallback);
             })
             ->with([
                 'applications' => function ($query) use ($interviewStatusCallback) {
                     $query->where('status', 'interview')
-                        ->whereHas('interview', $interviewStatusCallback)
-                        ->with(['seeker', 'interview']);
+                        ->whereHas('interviews', $interviewStatusCallback)
+                        ->with([
+                            'seeker',
+                            'interviews' => function ($query) use ($interviewStatusCallback) {
+                                $interviewStatusCallback($query);
+                                $query->with('application.seeker.user');
+                            },
+                        ]);
                 }
             ])
             ->get();
 
-        // Total count of matching interview applications across all careers
-        $interviews_count = $careers->sum(fn($career) => $career->applications->count());
+        $interviews_count = $careers->sum(
+            fn($career) => $career->applications->sum(fn($application) => $application->interviews->count())
+        );
 
         return view('careers.employer.interviews', compact('careers', 'interviews_count'));
     }
 
-    public function completeInterview(Interview $interview)
+    public function completeInterview(Interview $interview, NotificationService $notificationService)
     {
         $interview->update(['status' => 'completed']);
+        $notificationService->notifyInterviewStatus($interview, 'completed');
         $application = $interview->application;
         return redirect()->route('employer.candidates.show', ['career' => $application->career->slug]);
     }
 
-    public function cancelInterview(Interview $interview)
+    public function cancelInterview(Interview $interview, NotificationService $notificationService)
     {
         $interview->update(['status' => 'cancelled']);
+        $notificationService->notifyInterviewStatus($interview, 'cancelled');
         return redirect()->route('employer.interviews');
     }
 
@@ -76,13 +86,16 @@ class InterviewController extends Controller
         $validates['application_id'] = $application->id;
         $validates['meeting_link'] = $request->input('meeting_link', null);
         $validates['status'] = 'scheduled';
-        Interview::create($validates);
-        $application->update(['status' => 'interview']);
-        $notificationService->notifyApplicationStatus($application, 'interview');
+        DB::transaction(function () use ($validates, $application, $notificationService) {
+            $interview = Interview::create($validates);
+            $application->update(['status' => 'interview']);
+            $notificationService->notifyApplicationStatus($application, 'interview');
+            $notificationService->notifyInterviewStatus($interview, 'scheduled');
+        });
         return redirect()->route('employer.interviews')->with('success', 'schedule created successfully');
     }
 
-    public function update(Request $request, Interview $interview)
+    public function update(Request $request, Interview $interview, NotificationService $notificationService)
     {
         $validates = $request->validate([
             'interview_date' => ['date', 'required', 'after_or_equal:today'],
@@ -95,6 +108,7 @@ class InterviewController extends Controller
         $validates['meeting_link'] = $request->input('meeting_link', null);
         $validates['status'] = 'rescheduled';
         $interview->update($validates);
+        $notificationService->notifyInterviewStatus($interview, 'rescheduled');
         return redirect()->route('employer.interviews')->with('success', 'interview rescheduled successfully');
     }
 

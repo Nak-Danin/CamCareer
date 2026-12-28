@@ -8,7 +8,10 @@ $counts = [
 'applied' => $seeker->applications()->count(),
 'shortlisted' => $seeker->applications()->shortlisted()->count(),
 'interview' => $seeker->applications()->interviews()->count(),
-'offered' => $seeker->applications()->offers()->count()
+'offered' => $seeker->applications()->offers()->count(),
+'hired' => $seeker->applications()->where('status', 'hired')->count(),
+'withdrawn' => $seeker->applications()->where('status', 'withdrawn')->count(),
+'rejected' => $seeker->applications()->where('status', 'rejected')->count(),
 ];
 @endphp
 <main class="w-full flex flex-col gap-5">
@@ -28,12 +31,16 @@ $counts = [
             <button type="button"
                 onclick="filterJobs('all', this)"
                 class="filter-tab cursor-pointer bg-blue-800 text-white text-sm rounded-md px-4 py-1 transition-colors">
-                Applied ({{ $counts['applied'] }})
+                All Applications ({{ $applications->count() }})
             </button>
             @foreach ([
+            'applied' => 'Applied',
             'shortlisted' => 'Shortlisted',
             'interview' => 'Interviews',
             'offered' => 'Offers',
+            'hired' => 'Hired',
+            'withdrawn' => 'Offer Declined',
+            'rejected' => 'Rejected',
             ] as $key => $label)
             <button type="button"
                 onclick="filterJobs('{{ $key }}', this)"

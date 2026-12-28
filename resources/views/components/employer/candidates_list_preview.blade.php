@@ -57,9 +57,10 @@
                 </button>
             </form>
             @elseif($nextStatus === 'offered')
-            @if ($application->interview->status === 'cancelled')
+            @php($latestInterview = $application->interviews->sortByDesc('interview_id')->first())
+            @if ($latestInterview?->status === 'cancelled')
             <span class="text-red-800">Interview Cancelled</span>
-            @elseif ($application->interview->status !== 'completed')
+            @elseif ($latestInterview?->status !== 'completed')
             <a href="{{ route('employer.interviews') }}" class="btn-primary text-sm uppercase py-1">Schedule</a>
             @else
             <form action="{{ route('employer.application.update_status', ['application' => $application, 'status' => $nextStatus]) }}"

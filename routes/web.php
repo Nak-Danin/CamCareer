@@ -79,6 +79,12 @@ Route::middleware(['auth', 'no.employers'])->group(function () {
     Route::get('/companies/{company}', [SeekerCompanyController::class, 'show'])->name('seeker.company.show');
     // Apply to job
     Route::patch('/applications/{career}', [ApplicationController::class, 'store'])->name('application.store');
+    //Accept Offer
+    Route::patch('/seeker/applications/{application}/offer/accept', [ApplicationController::class, 'acceptOffer'])
+        ->name('seeker.applications.accept_offer');
+    //Decline Offer
+    Route::patch('/seeker/applications/{application}/offer/decline', [ApplicationController::class, 'declineOffer'])
+        ->name('seeker.applications.decline_offer');
     //SeekerProfile
     Route::get('/profile', [SeekerProfileController::class, 'index'])->name('seeker.profile');
     //SeekerProfileEdit

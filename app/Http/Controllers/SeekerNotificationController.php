@@ -35,10 +35,12 @@ class SeekerNotificationController extends Controller
         if ($notification->unread()) {
             $notification->markAsRead();
         }
-        // Retrieve related application
-        $application = Application::with('career')
-            ->findOrFail($notification->data['application_id']);
-        $career = $application->career;
+        $applicationId = $notification->data['application_id'] ?? null;
+        $application = $applicationId
+            ? Application::with('career.company')->find($applicationId)
+            : null;
+        $career = $application?->career;
+
         return view('careers.seeker.notifications.show', compact('notification', 'career'));
     }
 }
