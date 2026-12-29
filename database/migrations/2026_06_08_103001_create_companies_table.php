@@ -11,10 +11,6 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (Schema::hasTable('companies')) {
-            return;
-        }
-
         Schema::create('companies', function (Blueprint $table) {
             $table->smallIncrements('company_id');
             $table->unsignedSmallInteger('user_id')->unique();
@@ -25,6 +21,8 @@ return new class extends Migration
             $table->string('logo_url')->nullable();
             $table->string('location')->nullable();
             $table->text('description')->nullable();
+            $table->string('cover_pic')->nullable();
+            $table->string('slug')->nullable()->unique();
             $table->timestamps();
         });
     }

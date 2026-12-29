@@ -14,6 +14,18 @@ class Interview extends Model
 
     protected $guarded = [];
 
+    public function roundNumber(): int
+    {
+        if (! $this->exists || ! $this->getKey()) {
+            return 1;
+        }
+
+        return (int) static::query()
+            ->where('application_id', $this->application_id)
+            ->where('interview_id', '<=', $this->getKey())
+            ->count();
+    }
+
     public function application(): BelongsTo
     {
         return $this->belongsTo(Application::class, 'application_id', 'id');

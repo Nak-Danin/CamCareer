@@ -15,6 +15,8 @@ return new class extends Migration
             $table->smallIncrements('career_id');
             $table->unsignedSmallInteger('company_id');
             $table->foreign('company_id')->references('company_id')->on('companies')->cascadeOnDelete();
+            $table->unsignedSmallInteger('category_id')->nullable();
+            $table->foreign('category_id')->references('category_id')->on('categories')->nullOnDelete();
             $table->string('title', 150);
             $table->string('slug')->unique();
             $table->string('salary_range')->default('Negotiable');
@@ -24,6 +26,7 @@ return new class extends Migration
             $table->json('benefits');
             $table->string('location');
             $table->enum('career_type', ['full-time', 'part-time', 'internship', 'contract']);
+            $table->unsignedTinyInteger('total_interview_round')->default(3);
             $table->enum('status', ['available', 'unavailable'])->default('available');
             $table->timestamps();
         });

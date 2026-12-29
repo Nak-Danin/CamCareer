@@ -98,6 +98,15 @@
                 value="{{ old('location') }}"
                 required />
 
+            <x-shared.input-field
+                label="Total Interview Rounds"
+                name="total_interview_round"
+                type="number"
+                min="1"
+                max="3"
+                value="{{ old('total_interview_round', 3) }}"
+                required />
+
             <div>
                 <label class="block text-sm font-medium text-gray-700">Career Type</label>
 

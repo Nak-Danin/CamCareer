@@ -89,18 +89,20 @@ class InterviewController extends Controller
         ]);
 
         DB::transaction(function () use ($request, $validates, $application, $notificationService) {
-            $application = Application::query()->lockForUpdate()->findOrFail($application->id);
-            $nextRound = (int) $application->interviews()->max('interview_round') + 1;
+            $application = Application::query()
+                ->with('career')
+                ->lockForUpdate()
+                ->findOrFail($application->id);
+            $nextRound = $application->interviews()->count() + 1;
 
-            if ($nextRound > 3) {
+            if ($nextRound > $application->career->total_interview_round) {
                 throw ValidationException::withMessages([
-                    'interview_round' => 'An application can have at most three interview rounds.',
+                    'interview_round' => "This career allows at most {$application->career->total_interview_round} interview rounds.",
                 ]);
             }
 
             $interview = Interview::create(array_merge($validates, [
                 'application_id' => $application->id,
-                'interview_round' => $nextRound,
                 'interview_stage_id' => InterviewStage::factory()->create()->interview_stage_id,
                 'meeting_link' => $request->input('meeting_link'),
                 'status' => 'scheduled',
@@ -124,27 +126,32 @@ class InterviewController extends Controller
         ]);
 
         $nextInterview = DB::transaction(function () use ($validated, $interview, $notificationService) {
-            $application = Application::query()->lockForUpdate()->findOrFail($interview->application_id);
+            $application = Application::query()
+                ->with('career')
+                ->lockForUpdate()
+                ->findOrFail($interview->application_id);
             $previousInterview = Interview::query()
                 ->whereKey($interview->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
-            $nextRound = (int) $previousInterview->interview_round + 1;
+            $totalInterviews = $application->interviews()->count();
 
-            if ($nextRound > 3) {
+            if ($application->interviews()
+                ->where('interview_id', '>', $previousInterview->getKey())
+                ->exists()) {
                 throw ValidationException::withMessages([
-                    'interview_round' => 'An application can have at most three interview rounds.',
+                    'interview_round' => 'A later interview already exists for this application.',
                 ]);
             }
 
-            if ($application->interviews()->where('interview_round', $nextRound)->exists()) {
+            $nextRound = $totalInterviews + 1;
+            if ($nextRound > $application->career->total_interview_round) {
                 throw ValidationException::withMessages([
-                    'interview_round' => "Interview round {$nextRound} already exists for this application.",
+                    'interview_round' => "This career allows at most {$application->career->total_interview_round} interview rounds.",
                 ]);
             }
 
             $nextInterview = $application->interviews()->create([
-                'interview_round' => $nextRound,
                 'interview_stage_id' => InterviewStage::factory()->create()->interview_stage_id,
                 'duration' => $previousInterview->duration,
                 'interview_date' => $validated['interview_date'],
@@ -160,7 +167,7 @@ class InterviewController extends Controller
         });
 
         return redirect()->route('employer.interviews')
-            ->with('success', "Interview round {$nextInterview->interview_round} scheduled successfully.");
+            ->with('success', "Interview round {$nextInterview->roundNumber()} scheduled successfully.");
     }
 
     public function update(Request $request, Interview $interview, NotificationService $notificationService)

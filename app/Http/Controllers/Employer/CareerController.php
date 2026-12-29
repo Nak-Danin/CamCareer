@@ -37,6 +37,7 @@ class CareerController extends Controller
             'benefits.*' => ['required', 'string'],
             'location' => ['required', 'string', 'max:255'],
             'career_type' => ['required', 'in:full-time,part-time,internship,contract'],
+            'total_interview_round' => ['sometimes', 'integer', 'min:1', 'max:3'],
         ]);
 
         $slug = Str::slug($request->title);
@@ -79,6 +80,7 @@ class CareerController extends Controller
             'benefits' => ['required', 'array', 'min:1'],
             'location' => ['required', 'string', 'max:255'],
             'career_type' => ['required', 'in:full-time,part-time,internship,contract'],
+            'total_interview_round' => ['sometimes', 'integer', 'min:1', 'max:3'],
             'status' => ['sometimes', 'in:available,unavailable'],
         ]);
 

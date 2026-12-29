@@ -12,6 +12,8 @@ class ApplicationSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(InterviewStageSeeder::class);
+
         $seekers = CareerSeeker::all();
 
         Career::all()->each(function (Career $career) use ($seekers): void {

@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('categories', function (Blueprint $table) {
             $table->smallIncrements('category_id');
             $table->string('category_name');
+            $table->string('icon')->nullable();
             $table->timestamps();
         });
     }

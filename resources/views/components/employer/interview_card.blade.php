@@ -76,7 +76,7 @@ $interview_location = $interview->location;
         </div>
         @else
         <span class="rounded-md mt-2 w-full text-center py-3 {{ $interview->status == 'completed' ? 'text-green-600 bg-green-100':'text-red-600 bg-red-100' }} ">Interview {{ $interview->status }}</span>
-            @if ($interview->status === 'completed' && $interview->interview_round < 3)
+            @if ($interview->status === 'completed' && $interview->roundNumber() < $application->career->total_interview_round)
             <form action="{{ route('employer.interview.proceed', ['interview' => $interview]) }}" method="post">
                 @csrf
                 <div class="mt-3 flex gap-2">

@@ -7,13 +7,12 @@ use App\Models\Career;
 use App\Models\CareerSeeker;
 use App\Models\Company;
 use App\Models\Interview;
+use App\Models\InterviewStage;
 use App\Models\User;
 use App\Notifications\InterviewStatusUpdated;
 use App\Notifications\NewApplicationReceived;
 use App\Notifications\OfferResponsed;
 use Database\Seeders\DatabaseSeeder;
-use Illuminate\Database\QueryException;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -22,6 +21,15 @@ use Tests\TestCase;
 class ApplicationOfferResponseTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        InterviewStage::factory()->create([
+            'interview_stage_id' => 1,
+        ]);
+    }
 
     public function test_seeker_can_accept_an_offer_and_employer_is_notified(): void
     {
@@ -117,62 +125,19 @@ class ApplicationOfferResponseTest extends TestCase
         $this->assertCount(2, $application->interviews);
         $this->assertNotNull($firstInterview->stage);
         $this->assertNotNull($secondInterview->stage);
+        $this->assertSame(1, $firstInterview->interview_stage_id);
+        $this->assertSame(1, $secondInterview->interview_stage_id);
+        $this->assertCount(2, $firstInterview->stage->interviews);
         $this->assertNotEmpty($firstInterview->stage->description);
-        $this->assertNotNull($firstInterview->interview_round);
+        $this->assertSame(1, $firstInterview->roundNumber());
         $this->assertNotNull($firstInterview->duration);
-        $this->assertNotNull($secondInterview->interview_round);
+        $this->assertSame(2, $secondInterview->roundNumber());
         $this->assertNotNull($secondInterview->duration);
         $this->assertFalse(Schema::hasColumn('applications', 'interview_round'));
         $this->assertFalse(Schema::hasColumn('applications', 'duration'));
-        $this->assertTrue(Schema::hasColumn('interviews', 'interview_round'));
+        $this->assertFalse(Schema::hasColumn('interviews', 'interview_round'));
         $this->assertTrue(Schema::hasColumn('interviews', 'duration'));
-    }
-
-    public function test_legacy_interview_stages_migrate_to_interview_stage_foreign_keys(): void
-    {
-        $interview = Interview::factory()->create();
-
-        Schema::table('interviews', function (Blueprint $table): void {
-            $table->dropForeign(['interview_stage_id']);
-            $table->dropUnique(['interview_stage_id']);
-            $table->dropColumn('interview_stage_id');
-        });
-        Schema::drop('interview_stages');
-        Schema::create('interview_stages', function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedSmallInteger('interview_id');
-            $table->foreign('interview_id')->references('interview_id')->on('interviews')->cascadeOnDelete();
-            $table->string('stage_name');
-            $table->unsignedSmallInteger('stage_order');
-            $table->timestamps();
-            $table->unique(['interview_id', 'stage_order']);
-        });
-
-        DB::table('interview_stages')->insert([
-            [
-                'interview_id' => $interview->interview_id,
-                'stage_name' => 'Initial screening',
-                'stage_order' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'interview_id' => $interview->interview_id,
-                'stage_name' => 'Technical interview',
-                'stage_order' => 2,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-        ]);
-
-        $migration = require database_path('migrations/2026_12_28_000001_restructure_interview_stages.php');
-        $migration->up();
-
-        $interview->refresh();
-        $this->assertNotNull($interview->interview_stage_id);
-        $this->assertSame('Initial screening', $interview->stage->stage_name);
-        $this->assertNotEmpty($interview->stage->description);
-        $this->assertFalse(Schema::hasColumn('interview_stages', 'interview_id'));
+        $this->assertTrue(Schema::hasColumn('careers', 'total_interview_round'));
     }
 
     public function test_employer_can_proceed_to_the_next_interview_round_and_notify_the_seeker(): void
@@ -185,9 +150,11 @@ class ApplicationOfferResponseTest extends TestCase
             'seeker_id' => $seeker->seeker_id,
             'status' => 'interview',
         ]);
+        Interview::factory()->create([
+            'application_id' => $application->id,
+        ]);
         $previousInterview = Interview::factory()->create([
             'application_id' => $application->id,
-            'interview_round' => 2,
             'status' => 'completed',
         ]);
 
@@ -199,11 +166,12 @@ class ApplicationOfferResponseTest extends TestCase
             ->assertRedirect(route('employer.interviews'));
 
         $nextInterview = $application->interviews()
-            ->where('interview_round', 3)
+            ->orderByDesc('interview_id')
             ->firstOrFail();
 
         $this->assertSame($application->id, $nextInterview->application_id);
         $this->assertSame('scheduled', $nextInterview->status);
+        $this->assertSame(3, $nextInterview->roundNumber());
         $this->assertDatabaseHas('notifications', [
             'notifiable_id' => $seeker->user_id,
             'type' => InterviewStatusUpdated::class,
@@ -217,19 +185,19 @@ class ApplicationOfferResponseTest extends TestCase
         $this->assertSame(3, json_decode($notification->data, true)['interview_round']);
     }
 
-    public function test_next_interview_round_cannot_exceed_three(): void
+    public function test_interview_count_cannot_exceed_career_total_rounds(): void
     {
         $company = Company::factory()->create();
-        $career = Career::factory()->create(['company_id' => $company->company_id]);
+        $career = Career::factory()->create([
+            'company_id' => $company->company_id,
+            'total_interview_round' => 2,
+        ]);
         $application = Application::factory()->create([
             'career_id' => $career->career_id,
             'status' => 'interview',
         ]);
-        $interview = Interview::factory()->create([
-            'application_id' => $application->id,
-            'interview_round' => 3,
-            'status' => 'completed',
-        ]);
+        Interview::factory()->create(['application_id' => $application->id]);
+        $interview = Interview::factory()->create(['application_id' => $application->id, 'status' => 'completed']);
 
         $this->actingAs($company->user)
             ->post(route('employer.interview.proceed', $interview), [
@@ -238,44 +206,7 @@ class ApplicationOfferResponseTest extends TestCase
             ])
             ->assertSessionHasErrors('interview_round');
 
-        $this->assertCount(1, $application->interviews);
-    }
-
-    public function test_database_rejects_interview_rounds_above_three(): void
-    {
-        $interview = Interview::factory()->create(['interview_round' => 3]);
-
-        try {
-            DB::table('interviews')
-                ->where('interview_id', $interview->interview_id)
-                ->update(['interview_round' => 4]);
-            $this->fail('The database accepted an interview round above three.');
-        } catch (QueryException) {
-            $this->assertSame(3, $interview->fresh()->interview_round);
-        }
-    }
-
-    public function test_existing_application_interview_details_move_to_its_first_interview(): void
-    {
-        Schema::table('applications', function (Blueprint $table): void {
-            $table->unsignedSmallInteger('interview_round')->nullable();
-            $table->unsignedSmallInteger('duration')->nullable();
-        });
-
-        $application = Application::factory()->create();
-        $interview = Interview::factory()->create(['application_id' => $application->id]);
-        DB::table('applications')
-            ->where('id', $application->id)
-            ->update(['interview_round' => 3, 'duration' => 45]);
-
-        $migration = require database_path('migrations/2026_12_29_000000_move_interview_details_to_interviews.php');
-        $migration->up();
-
-        $interview->refresh();
-        $this->assertSame(3, $interview->interview_round);
-        $this->assertSame(45, $interview->duration);
-        $this->assertFalse(Schema::hasColumn('applications', 'interview_round'));
-        $this->assertFalse(Schema::hasColumn('applications', 'duration'));
+        $this->assertCount(2, $application->interviews);
     }
 
     public function test_database_seeder_runs_and_creates_applications(): void

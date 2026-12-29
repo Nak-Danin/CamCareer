@@ -11,8 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('companies', function (Blueprint $table) {
-            $table->string('cover_pic')->nullable();
+        Schema::create('interview_stages', function (Blueprint $table) {
+            $table->smallIncrements('interview_stage_id');
+            $table->string('stage_name');
+            $table->text('description');
+            $table->timestamps();
         });
     }
 
@@ -21,8 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('companies', function (Blueprint $table) {
-            //
-        });
+        Schema::dropIfExists('interview_stages');
     }
 };

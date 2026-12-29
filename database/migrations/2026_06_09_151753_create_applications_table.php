@@ -17,7 +17,15 @@ return new class extends Migration
             $table->foreign('career_id')->references('career_id')->on('careers')->cascadeOnDelete();
             $table->unsignedSmallInteger('seeker_id');
             $table->foreign('seeker_id')->references('seeker_id')->on('career_seekers')->cascadeOnDelete();
-            $table->enum('status', ['applied', 'shortlisted', 'interview', 'offered', 'rejected'])->default('applied');
+            $table->enum('status', [
+                'applied',
+                'shortlisted',
+                'interview',
+                'offered',
+                'rejected',
+                'withdrawn',
+                'hired',
+            ])->default('applied');
             $table->timestamps();
             $table->unique(['career_id', 'seeker_id']);
         });

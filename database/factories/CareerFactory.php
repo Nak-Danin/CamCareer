@@ -50,6 +50,7 @@ class CareerFactory extends Factory
             'location' => fake()->randomElement(['Remote', 'Hybrid', fake()->randomElement(config('cambodia.locations'))]),
             'salary_range' => fake()->randomElement(['Negotiable', '400 - 600', '800 - 1200']),
             'career_type' => fake()->randomElement(['full-time', 'part-time', 'internship', 'contract']),
+            'total_interview_round' => 3,
             'status' => fake()->randomElement(['available', 'available', 'available', 'unavailable']),
         ];
     }

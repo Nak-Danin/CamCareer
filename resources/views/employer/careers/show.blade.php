@@ -81,7 +81,7 @@
                     </ul>
                 </section>
             </div>
-            <div class="grid grid-cols-3 gap-5 p-5">
+            <div class="grid grid-cols-4 gap-5 p-5">
                 <x-shared.job_description_card
                     title="Compensation"
                     :value="'$ ' . $career->salary_range . ' (USD)'" />
@@ -91,6 +91,9 @@
                 <x-shared.job_description_card
                     title="Location"
                     :value="$career->location" />
+                <x-shared.job_description_card
+                    title="Total Interview Rounds"
+                    :value="$career->total_interview_round" />
             </div>
         </section>
     </div>

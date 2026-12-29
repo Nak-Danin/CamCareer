@@ -17,8 +17,9 @@ return new class extends Migration
             $table->foreign('user_id')->references('user_id')->on('users')->cascadeOnDelete();
             $table->string('first_name', 100);
             $table->string('last_name', 100);
+            $table->string('title', 150)->nullable();
+            $table->string('location')->nullable();
             $table->string('phone', 20)->nullable();
-            $table->string('resume_url', 512)->nullable();
             $table->text('bio')->nullable();
             $table->string('profile')->nullable();
             $table->timestamps();

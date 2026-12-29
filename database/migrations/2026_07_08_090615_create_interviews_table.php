@@ -14,9 +14,15 @@ return new class extends Migration
         Schema::create('interviews', function (Blueprint $table) {
             $table->smallIncrements('interview_id');
             $table->foreignId('application_id')
-                ->unique()
+                ->index()
                 ->constrained()
                 ->cascadeOnDelete();
+            $table->unsignedSmallInteger('duration')->nullable();
+            $table->unsignedSmallInteger('interview_stage_id')->nullable()->index();
+            $table->foreign('interview_stage_id')
+                ->references('interview_stage_id')
+                ->on('interview_stages')
+                ->nullOnDelete();
             $table->date('interview_date');
             $table->time('interview_time');
             $table->string('location')->nullable();
