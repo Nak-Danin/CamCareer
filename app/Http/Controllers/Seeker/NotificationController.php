@@ -1,12 +1,13 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Seeker;
 
+use App\Http\Controllers\Controller;
 use App\Models\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-class SeekerNotificationController extends Controller
+class NotificationController extends Controller
 {
     public function index(Request $request)
     {
@@ -25,8 +26,9 @@ class SeekerNotificationController extends Controller
             ->latest()
             ->paginate(10);
 
-        return view('careers.seeker.notifications.index', compact('notifications'));
+        return view('seeker.notifications.index', compact('notifications'));
     }
+
     public function show(string $id)
     {
         /** @var notifications() */
@@ -41,6 +43,6 @@ class SeekerNotificationController extends Controller
             : null;
         $career = $application?->career;
 
-        return view('careers.seeker.notifications.show', compact('notification', 'career'));
+        return view('seeker.notifications.show', compact('notification', 'career'));
     }
 }

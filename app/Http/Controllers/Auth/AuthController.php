@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Auth;
 
+use App\Http\Controllers\Controller;
 use App\Models\CareerSeeker;
 use App\Models\Company;
 use App\Models\User;
@@ -25,17 +26,19 @@ class AuthController extends Controller
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
-            'password' => ['required', 'min:8']
+            'password' => ['required', 'min:8'],
         ]);
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
             if (Auth::user()->role === 'employer') {
                 return redirect()->route('employer.dashboard');
             }
+
             return redirect()->route('seeker.home');
         }
+
         return back()->withErrors([
-            'email' => 'The provided credentials do not match our records'
+            'email' => 'The provided credentials do not match our records',
         ])->onlyInput('email');
     }
 
@@ -44,6 +47,7 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('login');
     }
 
@@ -54,11 +58,11 @@ class AuthController extends Controller
             'password' => ['required', 'min:8', 'confirmed'],
             'password_confirmation' => ['required', 'min:8'],
             'role' => ['required', 'in:seeker,employer'],
-            //only if role is seeker
+            // only if role is seeker
             'first_name' => ['nullable', 'required_if:role,seeker', 'string', 'max:255'],
             'last_name' => ['nullable', 'required_if:role,seeker', 'string', 'max:255'],
-            //only if role is employer
-            'company_name' => ['nullable', 'required_if:role,employer', 'string', 'max:255']
+            // only if role is employer
+            'company_name' => ['nullable', 'required_if:role,employer', 'string', 'max:255'],
         ]);
         $user = User::create([
             'email' => $validated['email'],
@@ -83,6 +87,7 @@ class AuthController extends Controller
         if ($user->role === 'employer') {
             return redirect()->route('employer.dashboard');
         }
+
         return redirect()->route('seeker.home');
     }
 }

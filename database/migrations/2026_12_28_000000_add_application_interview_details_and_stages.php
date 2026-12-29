@@ -59,16 +59,10 @@ return new class extends Migration
 
         if (! Schema::hasTable('interview_stages')) {
             Schema::create('interview_stages', function (Blueprint $table) {
-                $table->id();
-                $table->unsignedSmallInteger('interview_id');
-                $table->foreign('interview_id')
-                    ->references('interview_id')
-                    ->on('interviews')
-                    ->cascadeOnDelete();
+                $table->smallIncrements('interview_stage_id');
                 $table->string('stage_name');
-                $table->unsignedSmallInteger('stage_order');
+                $table->text('description');
                 $table->timestamps();
-                $table->unique(['interview_id', 'stage_order']);
             });
         }
 

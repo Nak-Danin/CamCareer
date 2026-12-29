@@ -31,8 +31,6 @@ class ApplicationFactory extends Factory
                 'withdrawn',
                 'hired',
             ]),
-            'interview_round' => fake()->numberBetween(1, 5),
-            'duration' => fake()->numberBetween(15, 180),
         ];
     }
 }

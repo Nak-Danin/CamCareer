@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Employer;
 
+use App\Http\Controllers\Controller;
 use App\Models\Company;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,13 +13,14 @@ class SettingController extends Controller
     public function employerSettings()
     {
         $company = Auth::user()->company;
-        $activeJobCount = $company->careers->where('status', 'available')->count();
-        return view('careers.employer.settings', compact('company', 'activeJobCount'));
+        $activeJobCount = $company->careers->count();
+
+        return view('employer.settings.index', compact('company', 'activeJobCount'));
     }
 
     public function employerSettingsEdit(Company $company)
     {
-        return view('careers.employer.edit_settings', compact('company'));
+        return view('employer.settings.edit', compact('company'));
     }
 
     public function employerSettingsUpdate(Company $company, Request $request)
@@ -26,11 +28,11 @@ class SettingController extends Controller
         // 1. Updated validation rules
         $validated = $request->validate([
             'company_name' => 'required|string|max:255',
-            'industry'     => 'nullable|string|max:255',
-            'website'      => 'nullable|string|max:255',
-            'logo_url'     => 'nullable|image|mimes:jpeg,jpg,png,svg,webp|max:2048', // File validation (max 2MB)
-            'location'     => 'nullable|string|max:255',
-            'description'  => 'nullable|string|max:1000',
+            'industry' => 'nullable|string|max:255',
+            'website' => 'nullable|string|max:255',
+            'logo_url' => 'nullable|image|mimes:jpeg,jpg,png,svg,webp|max:2048', // File validation (max 2MB)
+            'location' => 'nullable|string|max:255',
+            'description' => 'nullable|string|max:1000',
         ]);
 
         // 2. Handle Logo File Upload

@@ -23,6 +23,6 @@ class ContactMessageReceived extends Mailable
 
     public function content(): Content
     {
-        return new Content(markdown: 'careers.emails.contact-message');
+        return new Content(markdown: 'shared.emails.contact-message');
     }
 }

@@ -4,16 +4,18 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class InterviewStage extends Model
 {
     use HasFactory;
 
+    protected $primaryKey = 'interview_stage_id';
+
     protected $guarded = [];
 
-    public function interview(): BelongsTo
+    public function interview(): HasOne
     {
-        return $this->belongsTo(Interview::class, 'interview_id', 'interview_id');
+        return $this->hasOne(Interview::class, 'interview_stage_id', 'interview_stage_id');
     }
 }

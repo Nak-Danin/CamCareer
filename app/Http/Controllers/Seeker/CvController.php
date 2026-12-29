@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Seeker;
 
+use App\Http\Controllers\Controller;
 use App\Models\CareerSeeker;
 use App\Models\CareerSeekerCv;
 use Illuminate\Filesystem\FilesystemAdapter;
@@ -10,7 +11,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-class SeekerCvController extends Controller
+class CvController extends Controller
 {
     private function disk(): FilesystemAdapter
     {
@@ -43,8 +44,8 @@ class SeekerCvController extends Controller
             $this->disk()->path($cv->file_path),
             [
                 'Content-Type' => 'application/pdf',
-                'Content-Disposition' => 'inline; filename="' .
-                    Str::ascii($cv->original_name) . '"',
+                'Content-Disposition' => 'inline; filename="'.
+                    Str::ascii($cv->original_name).'"',
                 'X-Content-Type-Options' => 'nosniff',
             ]
         );
@@ -71,15 +72,15 @@ class SeekerCvController extends Controller
 
         $file = $request->file('cv');
         $path = $file->store("cvs/{$seeker->seeker_id}", 'local');
-        $old  = $seeker->cv;
+        $old = $seeker->cv;
 
         try {
             $seeker->cv()->updateOrCreate(
                 ['seeker_id' => $seeker->seeker_id],
                 [
                     'original_name' => $file->getClientOriginalName(),
-                    'file_path'     => $path,
-                    'file_size'     => $file->getSize(),
+                    'file_path' => $path,
+                    'file_size' => $file->getSize(),
                 ]
             );
         } catch (\Throwable $e) {

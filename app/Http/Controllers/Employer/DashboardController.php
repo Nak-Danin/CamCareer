@@ -1,14 +1,15 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Employer;
 
-use Spatie\Browsershot\Browsershot;
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Spatie\Browsershot\Browsershot;
 use Spatie\LaravelPdf\Facades\Pdf;
 
-class EmployerDashboardController extends Controller
+class DashboardController extends Controller
 {
     public function exportPdf(Request $request)
     {
@@ -18,7 +19,7 @@ class EmployerDashboardController extends Controller
         $selectedDate = Carbon::createFromFormat('Y-m', $monthParam)->startOfMonth();
         $startDate = $selectedDate->copy()->startOfMonth();
         $endDate = $selectedDate->copy()->endOfMonth();
-        $reportPeriod = $startDate->format('F j, Y') . ' - ' . $endDate->format('F j, Y');
+        $reportPeriod = $startDate->format('F j, Y').' - '.$endDate->format('F j, Y');
         $totalApplications = $company->applications()->get();
         $totalApplicationsCount = $totalApplications->count();
         $totalCareers = $company->careers()->get();
@@ -41,10 +42,10 @@ class EmployerDashboardController extends Controller
             $count = $company->applications()
                 ->whereBetween('applications.created_at', [
                     $actualStart,
-                    $actualEnd
+                    $actualEnd,
                 ])
                 ->count();
-            $nameOfWeek = 'Week ' . (count($weeks) + 1);
+            $nameOfWeek = 'Week '.(count($weeks) + 1);
             $weeks[$nameOfWeek] = $count;
             $weekStart->addWeek();
         }
@@ -57,15 +58,15 @@ class EmployerDashboardController extends Controller
             if ($selectedCandidateApplication) {
                 $selectedCandidateInfo[] = [
                     'position' => $career->title,
-                    'name' => $selectedCandidateApplication->seeker->first_name . ' ' . $selectedCandidateApplication->seeker->last_name,
+                    'name' => $selectedCandidateApplication->seeker->first_name.' '.$selectedCandidateApplication->seeker->last_name,
                     'email' => $selectedCandidateApplication->seeker->user->email,
-                    'phone' => $selectedCandidateApplication->seeker->phone
+                    'phone' => $selectedCandidateApplication->seeker->phone,
                 ];
             }
             $careerSummary[] = [
                 'position' => $career->title,
                 'applied' => $careerApplicationCount,
-                'selected' => $selectedCandidateApplicationCount
+                'selected' => $selectedCandidateApplicationCount,
             ];
         }
 
@@ -82,19 +83,17 @@ class EmployerDashboardController extends Controller
                 'Week4' => $weeks['Week 4'],
             ],
             'career_summary' => $careerSummary,
-            'selected_candidates' => $selectedCandidateInfo
+            'selected_candidates' => $selectedCandidateInfo,
         ];
-        $fileName = 'Monthly_Recruitment_Report_' . $selectedDate->format('F_Y');
+        $fileName = 'Monthly_Recruitment_Report_'.$selectedDate->format('F_Y');
 
-        return Pdf::view('careers.employer.monthly_report', $data)
+        return Pdf::view('employer.dashboard.monthly-report', $data)
             ->withBrowsershot(function (Browsershot $browsershot) {
                 $browsershot
-                    // Pinned to Chrome 152: Chrome 158 crashes on launch (0xC000007B) on this machine.
-                    ->setChromePath('C:\Users\USER\.cache\puppeteer\chrome\win64-152.0.7977.42\chrome-win64\chrome.exe')
                     ->noSandbox()
                     ->addChromiumArguments(['disable-gpu']);
             })
             ->format('a4')
-            ->name($fileName . '.pdf');
+            ->name($fileName.'.pdf');
     }
 }

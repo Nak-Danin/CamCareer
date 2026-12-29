@@ -14,7 +14,7 @@
                     @csrf @method('PATCH')
                     <button type="submit" class="btn-danger flex items-center gap-2 w-[120px] h-[64px] font-normal border-2 border-gray-300">
                         <i class="fi fi-rr-ban mt-1"></i>
-                        Close out
+                        Close
                     </button>
                 </form>
                 @elseif(!$career->applications->contains('status', 'offered'))
@@ -69,6 +69,14 @@
                     <ul class="flex flex-col gap-3">
                         @foreach ($career->responsibilities as $responsibility)
                         <li class="flex gap-2 items-baseline"><i class="fi fi-ss-circle text-gray-500 text-[6px]"></i>{{ $responsibility }}</li>
+                        @endforeach
+                    </ul>
+                </section>
+                <section class="flex flex-col gap-2">
+                    <h1 class="text-blue-700 text-lg uppercase">Job Benefits</h1>
+                    <ul class="flex flex-col gap-3">
+                        @foreach ($career->benefits as $benefit)
+                        <li class="flex gap-2 items-baseline"><i class="fi fi-ss-circle text-gray-500 text-[6px]"></i>{{ $benefit }}</li>
                         @endforeach
                     </ul>
                 </section>

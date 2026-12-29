@@ -32,11 +32,11 @@
         <div class="bg-white shadow-sm border border-gray-200">
             @forelse($notifications as $notification)
                 @if($notification->type === \App\Notifications\ApplicationStatusUpdated::class)
-                    @include('careers.seeker.notifications.partials.application', ['notification' => $notification])
+                    @include('seeker.notifications.partials.application', ['notification' => $notification])
                 @elseif($notification->type === \App\Notifications\InterviewStatusUpdated::class)
-                    @include('careers.seeker.notifications.partials.interview', ['notification' => $notification])
+                    @include('seeker.notifications.partials.interview', ['notification' => $notification])
                 @else
-                    @include('careers.seeker.notifications.partials.default', ['notification' => $notification])
+                    @include('seeker.notifications.partials.default', ['notification' => $notification])
                 @endif
             @empty
                 <div class="py-16 px-6 text-center">

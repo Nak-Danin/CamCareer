@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Shared;
 
+use App\Http\Controllers\Controller;
 use App\Mail\ContactMessageReceived;
 use App\Models\ContactMessage;
 use Illuminate\Http\RedirectResponse;
@@ -13,12 +14,12 @@ class SharedController extends Controller
 {
     public function about()
     {
-        return view('careers.admin.about');
+        return view('shared.about');
     }
 
     public function contact()
     {
-        return view('careers.admin.contact');
+        return view('shared.contact');
     }
 
     public function submitMessage(Request $request): RedirectResponse
@@ -26,8 +27,8 @@ class SharedController extends Controller
         $user = $request->user();
 
         $validated = $request->validate([
-            'name'    => ['required', 'string', 'max:100'],
-            'email'   => [Rule::requiredIf(! $user), 'nullable', 'email', 'max:150'],
+            'name' => ['required', 'string', 'max:100'],
+            'email' => [Rule::requiredIf(! $user), 'nullable', 'email', 'max:150'],
             'subject' => ['required', 'string', 'max:150'],
             'message' => ['required', 'string', 'max:3000'],
         ]);
@@ -38,9 +39,9 @@ class SharedController extends Controller
         }
 
         $sender = match ($user?->role) {
-            'seeker'   => $user->seeker,
+            'seeker' => $user->seeker,
             'employer' => $user->company,
-            default    => null, // guest, admin, or missing profile
+            default => null, // guest, admin, or missing profile
         };
 
         $contact = $sender
@@ -58,6 +59,6 @@ class SharedController extends Controller
 
     public function terms()
     {
-        return view('careers.admin.terms');
+        return view('shared.terms');
     }
 }

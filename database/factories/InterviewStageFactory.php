@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Models\Interview;
 use App\Models\InterviewStage;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -14,9 +13,8 @@ class InterviewStageFactory extends Factory
     public function definition(): array
     {
         return [
-            'interview_id' => Interview::factory(),
-            'stage_name' => fake()->randomElement(['Initial screening', 'Technical interview', 'Final interview']),
-            'stage_order' => 1,
+            'stage_name' => fake()->unique()->words(2, true),
+            'description' => fake()->sentence(),
         ];
     }
 }

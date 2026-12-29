@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Seeker;
 
+use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Models\Career;
 use App\Services\NotificationService;

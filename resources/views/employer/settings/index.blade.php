@@ -54,7 +54,7 @@
                     @endphp
                     <div class="flex flex-col gap-1">
                         <section class="flex justify-between">
-                            <label for="">Active Job Posts</label>
+                            <label for="">Total Job Posts</label>
                             <span>{{ $activeJobCount }} / {{ $maxJob }}</span>
                         </section>
                         <div class="relative w-full">

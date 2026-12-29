@@ -6,7 +6,6 @@ use App\Models\Application;
 use App\Models\Career;
 use App\Models\CareerSeeker;
 use App\Models\Interview;
-use App\Models\InterviewStage;
 use Illuminate\Database\Seeder;
 
 class ApplicationSeeder extends Seeder
@@ -28,18 +27,9 @@ class ApplicationSeeder extends Seeder
                     continue;
                 }
 
-                $interview = Interview::factory()->create([
+                Interview::factory()->create([
                     'application_id' => $application->id,
                 ]);
-
-                InterviewStage::factory()
-                    ->count(3)
-                    ->sequence(
-                        ['stage_name' => 'Initial screening', 'stage_order' => 1],
-                        ['stage_name' => 'Technical interview', 'stage_order' => 2],
-                        ['stage_name' => 'Final interview', 'stage_order' => 3],
-                    )
-                    ->create(['interview_id' => $interview->interview_id]);
             }
         });
     }

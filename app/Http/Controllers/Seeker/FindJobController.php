@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Seeker;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\CareerFilterRequest;
 use App\Models\Career;
 use App\Models\Category;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class FindJobController extends Controller
@@ -13,8 +13,10 @@ class FindJobController extends Controller
     public function index()
     {
         $categories = Category::all();
-        return view("careers.seeker.explore_jobs_by_category", compact("categories"));
+
+        return view('seeker.resources.explore', compact('categories'));
     }
+
     public function filterJobs(CareerFilterRequest $request)
     {
         $filters = $request->validated();
@@ -31,6 +33,7 @@ class FindJobController extends Controller
             ->paginate(5)
             ->appends($request->query());
         $categories = Category::all();
-        return view('careers.seeker.filter_jobs', compact('careers', 'categories', 'filters', 'seeker'));
+
+        return view('seeker.resources.filter', compact('careers', 'categories', 'filters', 'seeker'));
     }
 }

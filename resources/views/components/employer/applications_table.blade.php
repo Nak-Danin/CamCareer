@@ -54,7 +54,7 @@
                     <td>
                         <div class="flex items-center justify-evenly">
                             <a href="{{ route('employer.candidates.show',['career' => $career->slug]) }}" class=" mt-3 text-green-600 text-xl"><i class="fi fi-rs-eye"></i></a>
-                            <a href="{{ $resume }}" target="_blank" class=" mt-3 text-blue-600 text-xl"><i class="fi fi-rr-document"></i></a>
+                            <a href="{{ route('seekers.show', ['seeker' => $candidate->seeker_id]) }}" target="_blank" class=" mt-3 text-blue-600 text-xl"><i class="fi fi-rr-document"></i></a>
                         </div>
                     </td>
                 </tr>
