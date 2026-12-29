@@ -15,6 +15,15 @@ $jobTitle = $interview->application->career->title;
             <!-- Laravel Form Opening (Assumed standard POST structure) -->
             <form action="{{ route('employer.interview.update', ['interview'=>$interview]) }}" method="post" class="space-y-6">
                 @csrf @method('PATCH')
+                @if ($errors->any())
+                    <div role="alert" class="rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+                        <ul class="list-disc space-y-1 pl-5">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
                 <!-- Row 1: Application ID & Status -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
@@ -52,7 +61,7 @@ $jobTitle = $interview->application->career->title;
                             type="date"
                             id="interview_date"
                             name="interview_date"
-                            value="{{ $interview->interview_date? $interview->interview_date:old('interview_date')}}"
+                            value="{{ old('interview_date', $interview->interview_date) }}"
                             required
                             class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors outline-none text-gray-800">
                     </div>
@@ -63,7 +72,7 @@ $jobTitle = $interview->application->career->title;
                             type="time"
                             id="interview_time"
                             name="interview_time"
-                            value="{{ $interview->interview_time ? $interview->interview_time:old('interview_time') }}"
+                            value="{{ old('interview_time', $interview->interview_time) }}"
                             required
                             class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors outline-none text-gray-800">
                     </div>
@@ -81,7 +90,7 @@ $jobTitle = $interview->application->career->title;
                         type="text"
                         id="location"
                         name="location"
-                        value="{{ $interview->location ? $interview->location : old('location') }}"
+                        value="{{ old('location', $interview->location) }}"
                         class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors outline-none text-gray-800 placeholder-gray-400"
                         placeholder="e.g. Conference Room B, 4th Floor">
                 </div>
@@ -96,7 +105,7 @@ $jobTitle = $interview->application->career->title;
                         type="url"
                         id="meeting_link"
                         name="meeting_link"
-                        value="{{ $interview->meeting_link ? $interview->meeting_link : old('meeting_link') }}"
+                        value="{{ old('meeting_link', $interview->meeting_link) }}"
                         class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors outline-none text-gray-800 placeholder-gray-400"
                         placeholder="https://zoom.us/j/...">
                 </div>

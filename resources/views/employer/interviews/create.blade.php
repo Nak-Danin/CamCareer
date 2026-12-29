@@ -1,20 +1,33 @@
 @php
 $candidate_name = $application->seeker->first_name . ' ' . $application->seeker->last_name;
 $jobTitle = $application->career->title;
+$isNextRound = $previousInterview !== null;
 @endphp
 <x-layouts.employer-layout heading=''>
     <div class="bg-gray-50 flex items-center justify-center p-6">
-        <div class="w-full max-w-៦xl bg-white rounded-xl shadow-md border border-gray-100 p-8">
+        <div class="w-full max-w-6xl bg-white rounded-xl shadow-md border border-gray-100 p-8">
 
             <!-- Form Header -->
             <div class="mb-8 border-b border-gray-100 pb-4">
-                <h2 class="text-2xl font-bold text-gray-800">Create Interview Schedule</h2>
+                <h2 class="text-2xl font-bold text-gray-800">{{ $isNextRound ? 'Schedule Next Interview Round' : 'Create Interview Schedule' }}</h2>
                 <p class="text-sm text-gray-500 mt-1">Fill out the details below to schedule a new interview instance.</p>
             </div>
 
             <!-- Laravel Form Opening (Assumed standard POST structure) -->
-            <form action="{{ route('employer.interviews.store', ['application' => $application]) }}" method="post" class="space-y-6">
+            <form action="{{ $isNextRound ? route('employer.interview.proceed', ['interview' => $previousInterview]) : route('employer.interviews.store', ['application' => $application]) }}" method="post" class="space-y-6">
                 @csrf
+                @if ($errors->any())
+                    <div role="alert" class="rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+                        <ul class="list-disc space-y-1 pl-5">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+                @if($isNextRound)
+                    <p class="text-sm text-gray-600">Scheduling round {{ (int) $previousInterview->interview_stage_id + 1 }} of {{ $application->career->total_interview_round }}. The previous interview will be marked complete after this schedule is saved.</p>
+                @endif
                 <!-- Row 1: Application ID & Status -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
@@ -52,6 +65,7 @@ $jobTitle = $application->career->title;
                             type="date"
                             id="interview_date"
                             name="interview_date"
+                            value="{{ old('interview_date') }}"
                             required
                             class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors outline-none text-gray-800">
                     </div>
@@ -62,6 +76,7 @@ $jobTitle = $application->career->title;
                             type="time"
                             id="interview_time"
                             name="interview_time"
+                            value="{{ old('interview_time') }}"
                             required
                             class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors outline-none text-gray-800">
                     </div>
@@ -79,6 +94,7 @@ $jobTitle = $application->career->title;
                         type="text"
                         id="location"
                         name="location"
+                        value="{{ old('location', $previousInterview?->location) }}"
                         class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors outline-none text-gray-800 placeholder-gray-400"
                         placeholder="e.g. Conference Room B, 4th Floor">
                 </div>
@@ -93,6 +109,7 @@ $jobTitle = $application->career->title;
                         type="url"
                         id="meeting_link"
                         name="meeting_link"
+                        value="{{ old('meeting_link', $previousInterview?->meeting_link) }}"
                         class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors outline-none text-gray-800 placeholder-gray-400"
                         placeholder="https://zoom.us/j/...">
                 </div>

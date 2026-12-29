@@ -26,9 +26,11 @@ class ApplicationOfferResponseTest extends TestCase
     {
         parent::setUp();
 
-        InterviewStage::factory()->create([
-            'interview_stage_id' => 1,
-        ]);
+        foreach (range(1, 3) as $stageId) {
+            InterviewStage::factory()->create([
+                'interview_stage_id' => $stageId,
+            ]);
+        }
     }
 
     public function test_seeker_can_accept_an_offer_and_employer_is_notified(): void
@@ -120,14 +122,18 @@ class ApplicationOfferResponseTest extends TestCase
     {
         $application = Application::factory()->create(['status' => 'interview']);
         $firstInterview = Interview::factory()->create(['application_id' => $application->id]);
-        $secondInterview = Interview::factory()->create(['application_id' => $application->id]);
+        $secondInterview = Interview::factory()->create([
+            'application_id' => $application->id,
+            'interview_stage_id' => 2,
+        ]);
 
         $this->assertCount(2, $application->interviews);
         $this->assertNotNull($firstInterview->stage);
         $this->assertNotNull($secondInterview->stage);
         $this->assertSame(1, $firstInterview->interview_stage_id);
-        $this->assertSame(1, $secondInterview->interview_stage_id);
-        $this->assertCount(2, $firstInterview->stage->interviews);
+        $this->assertSame(2, $secondInterview->interview_stage_id);
+        $this->assertCount(1, $firstInterview->stage->interviews);
+        $this->assertCount(1, $secondInterview->stage->interviews);
         $this->assertNotEmpty($firstInterview->stage->description);
         $this->assertSame(1, $firstInterview->roundNumber());
         $this->assertNotNull($firstInterview->duration);
@@ -155,12 +161,13 @@ class ApplicationOfferResponseTest extends TestCase
         ]);
         $previousInterview = Interview::factory()->create([
             'application_id' => $application->id,
+            'interview_stage_id' => 2,
             'status' => 'completed',
         ]);
 
         $this->actingAs($company->user)
             ->post(route('employer.interview.proceed', $previousInterview), [
-                'interview_date' => now()->addDay()->toDateString(),
+                'interview_date' => now()->addDays(8)->toDateString(),
                 'interview_time' => '10:00',
             ])
             ->assertRedirect(route('employer.interviews'));
@@ -177,12 +184,90 @@ class ApplicationOfferResponseTest extends TestCase
             'type' => InterviewStatusUpdated::class,
         ]);
 
-        $notification = DB::table('notifications')
+        $rounds = DB::table('notifications')
             ->where('notifiable_id', $seeker->user_id)
             ->where('type', InterviewStatusUpdated::class)
-            ->first();
+            ->pluck('data')
+            ->map(fn (string $data) => json_decode($data, true)['interview_round']);
 
-        $this->assertSame(3, json_decode($notification->data, true)['interview_round']);
+        $this->assertContains(3, $rounds);
+    }
+
+    public function test_completing_a_nonfinal_interview_schedules_the_next_round_before_completing_it(): void
+    {
+        $company = Company::factory()->create();
+        $career = Career::factory()->create([
+            'company_id' => $company->company_id,
+            'total_interview_round' => 2,
+        ]);
+        $application = Application::factory()->create([
+            'career_id' => $career->career_id,
+            'status' => 'interview',
+        ]);
+        $interview = Interview::factory()->create([
+            'application_id' => $application->id,
+            'interview_stage_id' => 1,
+            'status' => 'scheduled',
+        ]);
+
+        $this->actingAs($company->user)
+            ->patch(route('employer.interview.complete', $interview))
+            ->assertRedirect(route('employer.interview.next.create', $interview));
+
+        $this->actingAs($company->user)
+            ->get(route('employer.interview.next.create', $interview))
+            ->assertOk()
+            ->assertSee('Schedule Next Interview Round')
+            ->assertSee('The previous interview will be marked complete after this schedule is saved.');
+
+        $this->assertDatabaseHas('interviews', [
+            'interview_id' => $interview->getKey(),
+            'status' => 'scheduled',
+        ]);
+
+        $this->actingAs($company->user)
+            ->post(route('employer.interview.proceed', $interview), [
+                'interview_date' => now()->addDays(8)->toDateString(),
+                'interview_time' => '10:00',
+            ])
+            ->assertRedirect(route('employer.interviews'));
+
+        $this->assertDatabaseHas('interviews', [
+            'interview_id' => $interview->getKey(),
+            'status' => 'completed',
+        ]);
+        $this->assertDatabaseHas('interviews', [
+            'application_id' => $application->id,
+            'interview_stage_id' => 2,
+            'status' => 'scheduled',
+        ]);
+    }
+
+    public function test_completing_the_final_interview_returns_to_the_career_candidates_page(): void
+    {
+        $company = Company::factory()->create();
+        $career = Career::factory()->create([
+            'company_id' => $company->company_id,
+            'total_interview_round' => 1,
+        ]);
+        $application = Application::factory()->create([
+            'career_id' => $career->career_id,
+            'status' => 'interview',
+        ]);
+        $interview = Interview::factory()->create([
+            'application_id' => $application->id,
+            'interview_stage_id' => 1,
+            'status' => 'scheduled',
+        ]);
+
+        $this->actingAs($company->user)
+            ->patch(route('employer.interview.complete', $interview))
+            ->assertRedirect(route('employer.candidates.show', ['career' => $career->slug]));
+
+        $this->assertDatabaseHas('interviews', [
+            'interview_id' => $interview->getKey(),
+            'status' => 'completed',
+        ]);
     }
 
     public function test_interview_count_cannot_exceed_career_total_rounds(): void
@@ -197,16 +282,79 @@ class ApplicationOfferResponseTest extends TestCase
             'status' => 'interview',
         ]);
         Interview::factory()->create(['application_id' => $application->id]);
-        $interview = Interview::factory()->create(['application_id' => $application->id, 'status' => 'completed']);
+        $interview = Interview::factory()->create([
+            'application_id' => $application->id,
+            'interview_stage_id' => 2,
+            'status' => 'completed',
+        ]);
 
         $this->actingAs($company->user)
             ->post(route('employer.interview.proceed', $interview), [
-                'interview_date' => now()->addDay()->toDateString(),
+                'interview_date' => now()->addDays(8)->toDateString(),
                 'interview_time' => '10:00',
             ])
             ->assertSessionHasErrors('interview_round');
 
         $this->assertCount(2, $application->interviews);
+    }
+
+    public function test_interview_creation_validation_errors_are_shown_on_the_schedule_form(): void
+    {
+        $company = Company::factory()->create();
+        $seeker = CareerSeeker::factory()->create();
+        $career = Career::factory()->create(['company_id' => $company->company_id]);
+        $application = Application::factory()->create([
+            'career_id' => $career->career_id,
+            'seeker_id' => $seeker->seeker_id,
+        ]);
+        $createUrl = route('employer.create_interview', $application);
+
+        $this->actingAs($company->user)
+            ->from($createUrl)
+            ->followingRedirects()
+            ->post(route('employer.interviews.store', $application), [
+                'interview_date' => now()->subDay()->toDateString(),
+                'interview_time' => '10:00',
+            ])
+            ->assertOk()
+            ->assertSee('role="alert"', false)
+            ->assertSee('interview date field');
+
+        $this->assertCount(0, $application->interviews);
+    }
+
+    public function test_interview_update_validation_errors_are_shown_on_the_reschedule_form(): void
+    {
+        $company = Company::factory()->create();
+        $seeker = CareerSeeker::factory()->create();
+        $career = Career::factory()->create(['company_id' => $company->company_id]);
+        $application = Application::factory()->create([
+            'career_id' => $career->career_id,
+            'seeker_id' => $seeker->seeker_id,
+        ]);
+        $interview = Interview::factory()->create([
+            'application_id' => $application->id,
+        ]);
+        $editUrl = route('employer.interview.edit', $interview);
+        $originalDate = $interview->interview_date;
+        $invalidDate = now()->subDay()->toDateString();
+
+        $this->actingAs($company->user)
+            ->from($editUrl)
+            ->followingRedirects()
+            ->patch(route('employer.interview.update', $interview), [
+                'interview_date' => $invalidDate,
+                'interview_time' => '10:00',
+            ])
+            ->assertOk()
+            ->assertSee('role="alert"', false)
+            ->assertSee('interview date field')
+            ->assertSee('value="' . $invalidDate . '"', false);
+
+        $this->assertDatabaseHas('interviews', [
+            'interview_id' => $interview->getKey(),
+            'interview_date' => $originalDate,
+        ]);
     }
 
     public function test_database_seeder_runs_and_creates_applications(): void

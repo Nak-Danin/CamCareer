@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Models\Career;
 use App\Models\Interview;
-use App\Models\InterviewStage;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -58,9 +57,22 @@ class InterviewController extends Controller
 
     public function completeInterview(Interview $interview, NotificationService $notificationService)
     {
+        $application = $interview->application()->with('career')->firstOrFail();
+        $stage = (int) $interview->interview_stage_id;
+        $totalRounds = (int) $application->career->total_interview_round;
+
+        if ($stage < 1 || $stage > $totalRounds) {
+            throw ValidationException::withMessages([
+                'interview_round' => 'This interview has an invalid round for its career.',
+            ]);
+        }
+
+        if ($stage < $totalRounds) {
+            return redirect()->route('employer.interview.next.create', ['interview' => $interview]);
+        }
+
         $interview->update(['status' => 'completed']);
         $notificationService->notifyInterviewStatus($interview, 'completed');
-        $application = $interview->application;
 
         return redirect()->route('employer.candidates.show', ['career' => $application->career->slug]);
     }
@@ -75,7 +87,20 @@ class InterviewController extends Controller
 
     public function create(Application $application)
     {
-        return view('employer.interviews.create', compact('application'));
+        return view('employer.interviews.create', [
+            'application' => $application,
+            'previousInterview' => null,
+        ]);
+    }
+
+    public function createNext(Interview $interview)
+    {
+        $interview->load('application.career');
+
+        return view('employer.interviews.create', [
+            'application' => $interview->application,
+            'previousInterview' => $interview,
+        ]);
     }
 
     public function store(Request $request, Application $application, NotificationService $notificationService)
@@ -87,30 +112,18 @@ class InterviewController extends Controller
             'meeting_link' => ['nullable', 'url'],
             'status' => ['in:scheduled,rescheduled,completed,cancelled'],
         ]);
-
-        DB::transaction(function () use ($request, $validates, $application, $notificationService) {
-            $application = Application::query()
-                ->with('career')
-                ->lockForUpdate()
-                ->findOrFail($application->id);
-            $nextRound = $application->interviews()->count() + 1;
-
-            if ($nextRound > $application->career->total_interview_round) {
-                throw ValidationException::withMessages([
-                    'interview_round' => "This career allows at most {$application->career->total_interview_round} interview rounds.",
-                ]);
-            }
-
-            $interview = Interview::create(array_merge($validates, [
-                'application_id' => $application->id,
-                'interview_stage_id' => InterviewStage::factory()->create()->interview_stage_id,
-                'meeting_link' => $request->input('meeting_link'),
-                'status' => 'scheduled',
-            ]));
-            $application->update(['status' => 'interview']);
-            $notificationService->notifyApplicationStatus($application, 'interview');
-            $notificationService->notifyInterviewStatus($interview, 'scheduled');
-        });
+        $interview = $application->interviews()->create([
+            'interview_stage_id' => 1,
+            'duration' => $request->input('duration', 60),
+            'interview_date' => $validates['interview_date'],
+            'interview_time' => $validates['interview_time'],
+            'location' => $validates['location'] ?? null,
+            'meeting_link' => $validates['meeting_link'] ?? null,
+            'status' => $validates['status'] ?? 'scheduled',
+        ]);
+        $application->update(['status' => 'interview']);
+        $notificationService->notifyApplicationStatus($application, 'interview');
+        $notificationService->notifyInterviewStatus($interview, 'scheduled');
 
         return redirect()->route('employer.interviews')->with('success', 'schedule created successfully');
     }
@@ -120,51 +133,96 @@ class InterviewController extends Controller
         Interview $interview,
         NotificationService $notificationService
     ) {
+        // Get the previous interview date
+        $previousInterviewDate = \Illuminate\Support\Carbon::parse(
+            $interview->interview_date
+        )->toDateString();
+
+        // Validate the next interview details
         $validated = $request->validate([
-            'interview_date' => ['date', 'required', 'after_or_equal:today'],
+            'interview_date' => [
+                'required',
+                'date',
+                'after:' . $previousInterviewDate,
+            ],
             'interview_time' => ['required', 'date_format:H:i'],
+            'location' => ['nullable', 'string', 'max:255'],
+            'meeting_link' => ['nullable', 'url'],
         ]);
 
-        $nextInterview = DB::transaction(function () use ($validated, $interview, $notificationService) {
+        $nextInterview = DB::transaction(function () use (
+            $validated,
+            $interview,
+            $notificationService
+        ) {
             $application = Application::query()
                 ->with('career')
                 ->lockForUpdate()
                 ->findOrFail($interview->application_id);
+
             $previousInterview = Interview::query()
                 ->whereKey($interview->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
-            $totalInterviews = $application->interviews()->count();
 
+            // Prevent creating another subsequent interview
             if ($application->interviews()
                 ->where('interview_id', '>', $previousInterview->getKey())
-                ->exists()) {
+                ->exists()
+            ) {
                 throw ValidationException::withMessages([
                     'interview_round' => 'A later interview already exists for this application.',
                 ]);
             }
 
-            $nextRound = $totalInterviews + 1;
+            // Validate previous interview stage
+            $previousStage = (int) $previousInterview->interview_stage_id;
+
+            if ($previousStage < 1) {
+                throw ValidationException::withMessages([
+                    'interview_round' => 'This interview has an invalid round for its career.',
+                ]);
+            }
+
+            // Calculate next interview round
+            $nextRound = $previousStage + 1;
+
             if ($nextRound > $application->career->total_interview_round) {
                 throw ValidationException::withMessages([
                     'interview_round' => "This career allows at most {$application->career->total_interview_round} interview rounds.",
                 ]);
             }
 
+            // Create next interview
             $nextInterview = $application->interviews()->create([
-                'interview_stage_id' => InterviewStage::factory()->create()->interview_stage_id,
+                'interview_stage_id' => $nextRound,
                 'duration' => $previousInterview->duration,
                 'interview_date' => $validated['interview_date'],
                 'interview_time' => $validated['interview_time'],
-                'location' => $previousInterview->location,
-                'meeting_link' => $previousInterview->meeting_link,
+                'location' => $validated['location'] ?? $previousInterview->location,
+                'meeting_link' => $validated['meeting_link'] ?? $previousInterview->meeting_link,
                 'status' => 'scheduled',
             ]);
 
-            $notificationService->notifyInterviewStatus($nextInterview, 'scheduled');
+            // Complete previous interview
+            $previousInterview->update([
+                'status' => 'completed',
+            ]);
+
+            // Notify both interview status changes
+            $notificationService->notifyInterviewStatus(
+                $previousInterview,
+                'completed'
+            );
+
+            $notificationService->notifyInterviewStatus(
+                $nextInterview,
+                'scheduled'
+            );
 
             return $nextInterview;
         });
+
 
         return redirect()->route('employer.interviews')
             ->with('success', "Interview round {$nextInterview->roundNumber()} scheduled successfully.");

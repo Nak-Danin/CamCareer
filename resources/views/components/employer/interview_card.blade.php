@@ -43,7 +43,7 @@ $interview_location = $interview->location;
         {{ $application->seeker->user->email }}
     </div>
     <div class="flex flex-col gap-1 font-medium text-gray-700">
-        <h1 class="uppercase text-[15px] text-blue-800">Interview Schedule: </h1>
+        <h1 class="uppercase text-[15px] text-blue-800"> {{ $interview->stage->stage_name }} </h1>
         <div class="flex justify-between">
             <div class="flex flex-col gap-1">
                 <span>{{ $interview_date }}</span>
@@ -76,29 +76,6 @@ $interview_location = $interview->location;
         </div>
         @else
         <span class="rounded-md mt-2 w-full text-center py-3 {{ $interview->status == 'completed' ? 'text-green-600 bg-green-100':'text-red-600 bg-red-100' }} ">Interview {{ $interview->status }}</span>
-            @if ($interview->status === 'completed' && $interview->roundNumber() < $application->career->total_interview_round)
-            <form action="{{ route('employer.interview.proceed', ['interview' => $interview]) }}" method="post">
-                @csrf
-                <div class="mt-3 flex gap-2">
-                    <input
-                        type="date"
-                        name="interview_date"
-                        min="{{ now()->toDateString() }}"
-                        value="{{ old('interview_date') }}"
-                        required
-                        aria-label="Next interview date"
-                        class="w-1/2 rounded-md border border-gray-300 px-2 py-1 text-sm">
-                    <input
-                        type="time"
-                        name="interview_time"
-                        value="{{ old('interview_time') }}"
-                        required
-                        aria-label="Next interview time"
-                        class="w-1/2 rounded-md border border-gray-300 px-2 py-1 text-sm">
-                </div>
-                <button type="submit" class="btn-success mt-3 w-full py-2">Proceed to next round</button>
-            </form>
-            @endif
         @endif
     </div>
     <script>

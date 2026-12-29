@@ -45,7 +45,8 @@
                 <x-shared.input-field
                     label="Salary Range"
                     name="salary_range"
-                    value="{{ old('salary_range', 'Negotiable') }}" />
+                    placeholder="e.g. 500 - 1000"
+                    value="{{ old('salary_range', $career->salary_range) }}" />
                 <div class="flex flex-col gap-1">
                     <label class="text-sm font-medium text-slate-700" for="category_id">Category</label>
                     <select class="p-2 text-sm w-full rounded-md bg-gray-100/60 border border-slate-300 focus:border-indigo-500 focus:outline-none" name="category_id">

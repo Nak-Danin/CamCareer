@@ -195,6 +195,9 @@ Route::middleware(['auth', 'employer'])->group(function () {
         Route::get('/employer/interview/create/{application}', 'create')
             ->name('employer.create_interview');
 
+        Route::get('/employer/interviews/{interview}/next', 'createNext')
+            ->name('employer.interview.next.create');
+
         Route::post('/employer/interviews/{application}', 'store')
             ->name('employer.interviews.store');
 

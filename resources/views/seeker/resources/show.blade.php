@@ -8,7 +8,7 @@
                     <span class="hidden md:block">Back to Search</span>
                     <span class="md:hidden">Back</span>
                 </a>
-                <section class="flex justify-between items-baseline md:bg-white p-3 md:p-5 md:border-2 md:border-gray-300 md:rounded-md">
+                <section class="flex md:gap-8 justify-between items-baseline md:bg-white p-3 md:p-5 md:border-2 md:border-gray-300 md:rounded-md">
                     <x-shared.job_heading :career="$career" />
                     <div class="hidden md:flex gap-3">
                         @if (!$isAlreadyApplied)

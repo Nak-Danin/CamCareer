@@ -16,6 +16,10 @@ class Interview extends Model
 
     public function roundNumber(): int
     {
+        if ($this->interview_stage_id !== null) {
+            return (int) $this->interview_stage_id;
+        }
+
         if (! $this->exists || ! $this->getKey()) {
             return 1;
         }
