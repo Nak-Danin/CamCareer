@@ -15,6 +15,6 @@
         <!-- Interview -->
         <x-employer.candidates_list_preview title="interview" :applications="$applications->where('status', 'interview')" nextStatus="offered" />
         <!-- Offered -->
-        <x-employer.candidates_list_preview title="offer" :applications="$applications->where('status', 'offered')" nextStatus="" />
+        <x-employer.candidates_list_preview title="offer" :applications="$applications->whereIn('status', ['offered','hired'])" nextStatus="" />
     </div>
 </x-layouts.employer-layout>

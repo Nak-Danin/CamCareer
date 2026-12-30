@@ -97,7 +97,6 @@
                     <th class="py-2">Position</th>
                     <th class="py-2">Candidate</th>
                     <th class="py-2">Email</th>
-                    <th class="py-2">Phone</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-200">
@@ -106,7 +105,6 @@
                     <td class="py-2">{{ $candidate['position'] }}</td>
                     <td class="py-2">{{ $candidate['name'] }}</td>
                     <td class="py-2">{{ $candidate['email'] }}</td>
-                    <td class="py-2">{{ $candidate['phone'] }}</td>
                 </tr>
                 @endforeach
             </tbody>

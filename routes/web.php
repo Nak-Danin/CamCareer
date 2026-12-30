@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Employer\CareerController as EmployerCareerController;
 use App\Http\Controllers\Employer\DashboardController;
 use App\Http\Controllers\Employer\InterviewController;
+use App\Http\Controllers\Employer\NotificationController as EmployerNotificationController;
 use App\Http\Controllers\Employer\SeekerController;
 use App\Http\Controllers\Employer\SettingController;
 use App\Http\Controllers\Seeker\ApplicationController;
@@ -106,6 +107,11 @@ Route::middleware(['auth', 'no.employers'])->group(function () {
 */
 
 Route::middleware(['auth', 'employer'])->group(function () {
+
+    Route::get('/employer/notifications', [EmployerNotificationController::class, 'index'])
+        ->name('employer.notifications');
+    Route::get('/employer/notifications/{notification}', [EmployerNotificationController::class, 'show'])
+        ->name('employer.notifications.show');
 
     /*
     |--------------------------------------------------------------------------

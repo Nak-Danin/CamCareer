@@ -78,11 +78,13 @@
             @endif
         </div>
         @else
-        <h1 class="rounded-md bg-green-400/90 text-green-700 font-medium py-1 text-center">Offered</h1>
+        <h1 class="rounded-md bg-green-400/90 text-green-700 font-medium py-1 text-center">{{ $application->status }}</h1>
+        @if($application->status === 'offered')
         <form action="{{ route('employer.application.revoke_offer', ['application' => $application]) }}" method="post">
             @csrf @method('PATCH')
             <button type="submit" class="btn-danger text-sm uppercase py-2 w-full">Revoke Offer</button>
         </form>
+        @endif
         @endif
 
     </section>

@@ -4,7 +4,7 @@ $jobTitle = $interview->application->career->title;
 @endphp
 <x-layouts.employer-layout heading=''>
     <div class="bg-gray-50 flex items-center justify-center p-6">
-        <div class="w-full max-w-៦xl bg-white rounded-xl shadow-md border border-gray-100 p-8">
+        <div class="w-full max-w-6xl bg-white rounded-xl shadow-md border border-gray-100 p-8">
 
             <!-- Form Header -->
             <div class="mb-8 border-b border-gray-100 pb-4">
@@ -16,13 +16,13 @@ $jobTitle = $interview->application->career->title;
             <form action="{{ route('employer.interview.update', ['interview'=>$interview]) }}" method="post" class="space-y-6">
                 @csrf @method('PATCH')
                 @if ($errors->any())
-                    <div role="alert" class="rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
-                        <ul class="list-disc space-y-1 pl-5">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
+                <div role="alert" class="rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <ul class="list-disc space-y-1 pl-5">
+                        @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
                 @endif
                 <!-- Row 1: Application ID & Status -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

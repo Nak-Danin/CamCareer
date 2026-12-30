@@ -4,12 +4,24 @@
 
 @php
 use Illuminate\Support\Str;
+
 $salary_range = "Negotiable";
-if($job->salary_range !== "Negotiable"){
-[$minSalary, $maxSalary] = explode(' - ', $job->salary_range);
-$salary_range = "$" . $minSalary . " - " . "$" . $maxSalary;
+
+if ($job->salary_range !== "Negotiable") {
+$salaryParts = explode(' - ', $job->salary_range, 2);
+
+if (count($salaryParts) === 2) {
+[$minSalary, $maxSalary] = $salaryParts;
+
+$salary_range = "$" . $minSalary . " - $" . $maxSalary;
+} else {
+$salary_range = $job->salary_range;
 }
-$isAlreadyApplied = $seeker->applications()->where('career_id', $job->career_id)->exists();
+}
+
+$isAlreadyApplied = $seeker->applications()
+->where('career_id', $job->career_id)
+->exists();
 @endphp
 <a href="{{ route('seeker.viewJob', ['career' => $job]) }}" class="flex flex-col gap-1 md:gap-2 border-2 border-gray-300 bg-white rounded p-4 hover:border-blue-600 cursor-pointer group">
     <div class="md:hidden flex items-center gap-4">

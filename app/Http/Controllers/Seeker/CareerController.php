@@ -17,7 +17,6 @@ class CareerController extends Controller
         $featuredCompanies = Company::topCompanies()->get();
         $featuredJobs = Career::availableCareers()->latest()->take(4)->get();
         $categories = Category::limit(8)->get();
-
         return view('seeker.home', compact(
             'featuredJobs',
             'categories',

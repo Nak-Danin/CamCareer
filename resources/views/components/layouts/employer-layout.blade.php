@@ -37,7 +37,9 @@ $company = Auth::user()->company;
             </main>
         </aside>
         <aside class="flex flex-col absolute top-0 right-0 h-full overflow-y-scroll gap-3 w-4/5 pt-5 px-10 bg-[#faf8ff]">
+            @unless(empty($heading))
             <h1 class="text-heading">{{ $heading }}</h1>
+            @endunless
             {{ $slot }}
         </aside>
     </main>

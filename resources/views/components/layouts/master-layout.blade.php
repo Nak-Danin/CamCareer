@@ -31,7 +31,14 @@ $company = Auth::user()->company;
         <nav class="flex justify-between sticky items-center top-0 px-6 h-15 border-b-2 border-gray-200 bg-[#faf8ff]">
             <img class="w-20 h-10" src="{{ Vite::asset('resources/images/company_logo.png') }}" alt="Company Logo">
             <div class="flex gap-5 items-center">
-                <i class="text-xl fa-regular fa-bell"></i>
+                <a href="{{ route('employer.notifications') }}" class="relative inline-flex" aria-label="Notifications">
+                    <i class="text-xl fa-regular fa-bell"></i>
+                    @if ($unreadCount > 0)
+                    <span class="absolute -top-2 -right-2 flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold">
+                        {{ $unreadCount > 99 ? '99+' : $unreadCount }}
+                    </span>
+                    @endif
+                </a>
                 <i class="text-xl fa-regular fa-circle-question"></i>
                 <i class="text-xl fa-solid fa-grip-lines-vertical"></i>
                 <a href="{{ route('employer.settings') }}">
