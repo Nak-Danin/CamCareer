@@ -51,7 +51,8 @@ class ApplicationStatusUpdated extends Notification
                     default => 'Your application status has been updated.',
                 },
             },
-
+            'company_name' => $this->application->career->company->company_name,
+            'job_title' => $this->application->career->title,
             'application_id' => $this->application->id,
             'status' => $this->status,
             'event' => $this->event,

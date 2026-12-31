@@ -29,7 +29,7 @@ class InterviewStatusUpdated extends Notification
     {
         $career = $this->interview->application->career;
         $jobTitle = $career->title;
-        $companyName = $career->company_name;
+        $companyName = $career->company->company_name;
         $roundNumber = $this->interview->roundNumber();
         $message = match ($this->status) {
             'scheduled' => "Your round {$roundNumber} interview for {$jobTitle} has been scheduled.",
@@ -43,7 +43,7 @@ class InterviewStatusUpdated extends Notification
             'interview_id' => $this->interview->interview_id,
             'application_id' => $this->interview->application_id,
             'company_name' => $companyName,
-            'jobTitle' => $jobTitle,
+            'job_title' => $jobTitle,
             'status' => $this->status,
             'interview_round' => $roundNumber,
             'interview_date' => $this->interview->interview_date,
