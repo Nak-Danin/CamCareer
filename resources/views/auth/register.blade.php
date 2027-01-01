@@ -73,7 +73,7 @@
                 {{-- OAuth buttons --}}
                 <div class="flex gap-3 mb-4">
 
-                    <a href=""
+                    <a id="google-btn" href="{{ route('google.redirect') }}"
                         class="flex-1 flex items-center justify-center gap-2 py-2 px-3 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-gray-700">
                         <svg class="w-4 h-4" viewBox="0 0 48 48">
                             <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
@@ -84,7 +84,7 @@
                         Google
                     </a>
 
-                    <a href=""
+                    <a id="linkedin-btn" href="{{ route('linkedin.redirect') }}"
                         class="flex-1 flex items-center justify-center gap-2 py-2 px-3 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-gray-700">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="#0A66C2">
                             <path d="M20.45 20.45h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.354V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.284zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
@@ -274,6 +274,14 @@
                 `<path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" />` :
                 `<path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />`;
         }
+        document.querySelectorAll('#google-btn, #linkedin-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const url = new URL(this.href);
+                url.searchParams.set('role', document.getElementById('role').value);
+                url.searchParams.set('company_name', document.getElementById('company_name').value);
+                this.href = url;
+            });
+        });
     </script>
 
 </body>

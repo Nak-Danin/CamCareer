@@ -17,6 +17,8 @@ use App\Http\Controllers\Seeker\ProfileController;
 use App\Http\Controllers\Shared\SharedController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\Auth\LinkedInController;
 
 /*
 |--------------------------------------------------------------------------
@@ -55,6 +57,15 @@ Route::controller(AuthController::class)->group(function () {
     // Logout
     Route::post('/logout', 'logout')
         ->name('logout');
+
+    //OAUTH - Google
+
+    Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])->name('google.redirect');
+    Route::get('/auth/google/callback', [GoogleController::class, 'callback']);
+
+    //OAUTH - LinkedIn
+    Route::get('/auth/linkedin/redirect', [LinkedInController::class, 'redirect'])->name('linkedin.redirect');
+    Route::get('/auth/linkedin/callback', [LinkedInController::class, 'callback']);
 });
 
 /*
